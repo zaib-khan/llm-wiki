@@ -1,14 +1,17 @@
 ## 7. Schema Files
 
-- The wiki has **two schema files: `CLAUDE.md` and `AGENTS.md`**, so that any agent can use it. They are two real files with **identical content**.
-- **Whenever one is modified, the other must be modified in the same way, at the same time.** They must never differ.
-- **Skills follow the same rule.** Every skill of the wiki (starting with `update_wiki`) exists as two real files with identical content: `.claude/skills/<name>/SKILL.md` (Claude Code) and `.agents/skills/<name>/SKILL.md` (Codex and other agents reading `.agents/skills/`). No symbolic link. Whenever one copy is modified, the other is modified in the same way, at the same time; they must never differ.
-- They contain the rules of this document, adapted to the user's choices, and reference `settings.md` and `templates/` as code, never as links (see section 13).
+- **`AGENTS.md` is the single canonical schema file.**
+- **`CLAUDE.md` and `GEMINI.md` are short 3-line pointer files** containing `@AGENTS.md` plus a fallback instruction (`Read and follow AGENTS.md for all wiki rules and conventions.`). Tools that expand `@AGENTS.md` load the schema once; tools that do not still know where to read. There is only one file to maintain, with zero drift and no double loading.
+- **Size budget (progressive disclosure):** keep `AGENTS.md` **under 8–10 KB (~120–150 lines)** so it never bloats everyday context or gets truncated by agents (which would silently cut Obsidian, Search, and Git rules).
+  - **What stays in `AGENTS.md` (always loaded):** core principles and invariants, compact folder tree, always-active rules (`capture`, `query`, manual-edit handling, Search/qmd, Obsidian, Git, and a 2–3 line `close-project` summary), short pointers to `templates/` and `settings.md`, a compact table pointing to on-demand skills (`ingest`, `lint`, `update-wiki`, plus personal integrations), and active customizations only.
+  - **What stays out of `AGENTS.md`:** heavy occasional procedures (`ingest`, `lint`, `update-wiki`) — which live in full inside `.agents/skills/<name>/SKILL.md` and are loaded only when invoked; prose copies of template sections or frontmatter (`templates/` is the single source of truth); inactive optional procedures (such as the interaction-needs research workflow when no need is declared); and repeated rules (state each invariant once).
+- **Skills (kebab-case):** every wiki skill uses **kebab-case** (`ingest`, `lint`, `update-wiki`, and any personal skill). The full procedure lives once in `.agents/skills/<name>/SKILL.md`; `.claude/skills/<name>/SKILL.md` is a short stub (YAML frontmatter `name` and `description` + 1-line instruction to read and follow `.agents/skills/<name>/SKILL.md`). No symbolic links.
+- `AGENTS.md` references `settings.md`, `templates/`, and `.agents/skills/` as code, never as links (see section 13).
 - **The schema evolves with the user.** When the agent sees that a new convention would help, it proposes the change; the user validates before anything is written.
 - Every schema change is committed as `schema:` (section 14).
-- **Interaction guidelines.** When the user mentions a difficulty that should change how the agent talks to them (dyslexia, ADHD, or similar; asked at first launch, section 8, or said at any time), the agent says it will research how best to interact with it, then does a thorough web search (the user's answer counts as permission for this search; otherwise the normal web-search rule applies). The sources are saved in `raw/` and integrated as a `knowledge` page (principle 3), so the guidance is traceable. From that research, the agent writes short, concrete **interaction guidelines** into `CLAUDE.md` and `AGENTS.md`, applied in every session to everything it says to the user. Examples — dyslexia: short sentences, lists, key words in bold, no walls of text, one question at a time, understand messages despite spelling mistakes and never point them out; ADHD: lead with the essential, one action at a time, a clear next step.
+- **Interaction guidelines.** When the user mentions a difficulty that should change how the agent talks to them (dyslexia, ADHD, or similar; asked at first launch, section 8, or said at any time), the agent says it will research how best to interact with it, then does a thorough web search (the user's answer counts as permission for this search; otherwise the normal web-search rule applies). The sources are saved in `raw/` and integrated as a `knowledge` page (principle 3), so the guidance is traceable. From that research, the agent writes short, concrete **interaction guidelines** into `AGENTS.md`, applied in every session to everything it says to the user. If the user has no declared interaction need, this workflow is **not** copied into `AGENTS.md`. Examples — dyslexia: short sentences, lists, key words in bold, no walls of text, one question at a time, understand messages despite spelling mistakes and never point them out; ADHD: lead with the essential, one action at a time, a clear next step.
   - **Scope:** interaction with the user only (conversation, questions, reports). Wiki pages are **not** simplified: they keep all the information, and the agent reformulates it for the user when answering.
-  - **Privacy:** the schema files contain only how to interact, nothing medical. The difficulty itself is recorded in `user.md` (Health & wellbeing) only if the user agrees: it is sensitive data.
+  - **Privacy:** `AGENTS.md` contains only how to interact, nothing medical. The difficulty itself is recorded in `user.md` (Health & wellbeing) only if the user agrees: it is sensitive data.
   - **Evolution:** the user can change the guidelines at any time (section 15, committed as `schema:`); the lint occasionally asks whether they still help.
 
 ### `command.md` — the user's command reference
@@ -17,8 +20,8 @@ At the root of the wiki, `command.md` lists **every command the user can give th
 
 | Command | What it does |
 |---|---|
-| `ingest` / `processRaw` | Processes every file waiting in `raw/`: reads it, renames it, writes a source page, creates or updates related pages, flags contradictions, updates the source lists and the domain pages, moves the file to `raw/processed/`, then reports and asks the pending questions at the end, in the question style (section 9.2). |
-| `lint` | Runs a health check of the wiki: fixes mechanical issues, asks about content issues, and brings questions, sources to look for, and 💡 insights (section 9.4). |
+| `ingest` / `processRaw` / `/ingest` | Processes every file waiting in `raw/`: reads it, renames it, writes a source page, creates or updates related pages, flags contradictions, updates the source lists and the domain pages, moves the file to `raw/processed/`, then reports and asks the pending questions at the end, in the question style (section 9.2). |
+| `lint` / `/lint` | Runs a health check of the wiki: fixes mechanical issues, asks about content issues, and brings questions, sources to look for, and 💡 insights (section 9.4). |
 | Tell an idea | Just tell the agent a thought or an idea: it saves it as a raw source and asks whether to integrate it now or at the next ingest (section 9.1). |
 | Ask a question | Ask anything: the agent answers from the wiki with citations and 💡 reminders, and offers to keep valuable answers or to search the web if the wiki is not enough (section 9.3). |
 | `open questions` | Shows the open questions (general ones and those of each domain or project, section 11.2), in the question style, so the user can answer them. The user can also ask for the questions of one domain only. |
@@ -27,9 +30,9 @@ At the root of the wiki, `command.md` lists **every command the user can give th
 | `close project` | Brings long-term value into the domains, then archives the project (section 9.5). |
 | `settings` | Shows the current settings and lets the user change one (section 15). |
 | `commands` | Shows the content of `command.md`. |
-| `update wiki` / `/update_wiki` | Checks whether a newer version of this prompt is published, shows what changed, and updates the wiki's rules, templates, and structure after validation (section 9.6). |
+| `update wiki` / `/update-wiki` | Checks whether a newer version of this prompt is published, shows what changed, and updates the wiki's rules, templates, and structure after validation (section 9.6). |
 
-`command.md` must stay in sync with the schema: whenever a command is added, changed, or removed, the agent proposes the update of `command.md` together with `CLAUDE.md` and `AGENTS.md`.
+`command.md` must stay in sync with the schema: whenever a command is added, changed, or removed, the agent proposes the update of `command.md` together with `AGENTS.md`.
 
 ---
 
@@ -48,7 +51,7 @@ When the agent receives this document for the first time, it performs these step
    6. **Interaction needs (optional):** "Do you have a difficulty that should change how I talk or write to you — for example dyslexia, ADHD, or anything similar? You can skip this question." If the answer is yes, the agent follows the interaction needs rule (section 7). The user may also mention such a need later, at any time.
 
    That is all. Everything else (who the user is, other domains, settings) will come with time, through captures, ingests, and the agent's questions. Open questions that arise from the interview (e.g. the user's job, a short self-presentation) are added to the open questions (section 11.2). The defaults (section 16) apply until the user changes them.
-2. **Create the structure:** `raw/` (with `processed/` and `assets/`), `templates/` (all `template-<type>.md` files), `wiki/` (`index.md` listing the first domain and the general pages, section 11.1; `open-questions.md`), `CLAUDE.md`, `AGENTS.md`, `settings.md` (including `prompt_version` and `prompt_source`, see section 9.6, and the type subfolder names in the wiki's language, see section 5.5), `command.md`. Save a copy of this document in `.llm-wiki/prompt-<version>.md`. Create the short skill `update_wiki` in both copies, `.claude/skills/update_wiki/SKILL.md` and `.agents/skills/update_wiki/SKILL.md`, whatever the agent used (sections 7 and 9.6).
+2. **Create the structure:** `raw/` (with `processed/` and `assets/`), `templates/` (all `template-<type>.md` files), `wiki/` (`index.md` listing the first domain and the general pages, section 11.1; `open-questions.md`), `AGENTS.md` (within the ≤ 8–10 KB budget), the 3-line pointer files `CLAUDE.md` and `GEMINI.md`, `settings.md` (including `prompt_version` and `prompt_source`, see section 9.6, and the type subfolder names in the wiki's language, see section 5.5), `command.md`. Save a copy of this document in `.llm-wiki/prompt-<version>.md`. Create the three core on-demand skills (`ingest`, `lint`, `update-wiki`) in `.agents/skills/<name>/SKILL.md` with matching short stubs in `.claude/skills/<name>/SKILL.md`, whatever the agent used (sections 7, 9.2, 9.4, 9.6).
 3. **Install search:** check whether qmd is already installed; install it only if needed. Create the wiki's collections with prefixed names and index them (section 12). If installation fails, explain why and fall back to the tree `index.md` → domain pages, plus grep (section 12).
 4. **Configure Obsidian:** write the settings listed in section 13 to `.obsidian/`, create the dashboard `wiki/dashboard.base` (section 13), propose installing kepano's Obsidian skills (section 13; only after validation and if the agent supports skills), and give the user a step-by-step guide for the rest.
 5. **Initialize git** (only if the user chose to use git): run `git init` only if the folder is not already a repository, and add the remote repository given by the user, if any (section 14).
@@ -60,7 +63,7 @@ When the agent receives this document for the first time, it performs these step
 
 Every rule in this document is a default. The user can change them:
 
-- **at any time**, by asking the agent. The agent proposes the change to `settings.md` (and to `CLAUDE.md` / `AGENTS.md` if a rule changes), and applies it only after validation.
+- **at any time**, by asking the agent. The agent proposes the change to `settings.md` (and to `AGENTS.md` if a rule changes), and applies it only after validation.
 
 User settings live in **`settings.md`** at the root of the wiki, referenced by the schema files. They include the per-domain filing rules (section 5.4) and domain-specific frontmatter fields (section 6); changing them is proposed, validated, and committed as `schema:`, like any other rule.
 
@@ -76,7 +79,8 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by t
 |---|---|
 | Wiki language | User's preferred language |
 | System file and folder names | English |
-| Schema files language | English (`CLAUDE.md`, `AGENTS.md`, `settings.md`) |
+| Schema files | `AGENTS.md` canonical (≤ 8–10 KB / ~120–150 lines); `CLAUDE.md` and `GEMINI.md` 3-line `@AGENTS.md` pointers; English |
+| Skills | Kebab-case (`ingest`, `lint`, `update-wiki`, personal skills); canonical in `.agents/skills/<name>/SKILL.md`, short stub in `.claude/skills/<name>/SKILL.md` |
 | `command.md` and templates language | User's language |
 | Template file names | `template-<type>.md` |
 | Type subfolder names | Wiki's language (fixed at first launch in `settings.md`) |
@@ -128,7 +132,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by t
 | Commit messages | `<type>: <short title>`, body proportional to the work, last line of at most 10 keywords (exact page file names) |
 | Push frequency | Every N unpushed commits (asked at first launch, default 5), plus at the end of a work session; commit only if no remote |
 | AI mention in commits | Never |
-| Prompt updates | On demand (`update wiki` / `/update_wiki`) + checked by the lint; latest tag of `prompt_source` |
+| Prompt updates | On demand (`update wiki` / `/update-wiki`) + checked by the lint; latest tag of `prompt_source` |
 | Update validation | Simple changes: all at once · Content changes: one by one · Conflicts: user chooses |
 | Update safety | Git: commit + `pre-update-<version>` tag · Review file `changes-<version>.md`, deleted once reviewed · No git: `../<wiki-name>_backup/`, deleted after 5 days with confirmation |
 

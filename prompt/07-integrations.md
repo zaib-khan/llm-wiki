@@ -3,7 +3,7 @@
 The wiki is designed to be read in **Obsidian**.
 
 - **Links:** wikilinks `[[page-name]]` by default (this is why file names must be unique).
-- **Never link to a folder or to a file that is not a note** (no markdown link, no wikilink). In Obsidian, clicking a link that leads to no note creates an empty note with that name. Folder paths and system file paths are written as code (`raw/`, `templates/`), never as links. This applies everywhere, including `CLAUDE.md` and `AGENTS.md`.
+- **Never link to a folder or to a file that is not a note** (no markdown link, no wikilink). In Obsidian, clicking a link that leads to no note creates an empty note with that name. Folder paths and system file paths are written as code (`raw/`, `templates/`), never as links. This applies everywhere, including `AGENTS.md` and skills.
 - **Recommended plugins and tools:**
   - **Obsidian Web Clipper** (browser extension): converts web articles to markdown; configure it to save into `raw/`.
   - **Bases** (core plugin, no install): the recommended way to build dynamic tables and card views from the templates' frontmatter (e.g. all family members, all ongoing projects); used by the dashboard below.

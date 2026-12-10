@@ -1,6 +1,6 @@
 ### 9.4 Lint — health check
 
-**Trigger:** on demand (`lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). With git, the agent finds them in the history: `git log --grep '^lint:'` and `git log --grep '^ingest:'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
+**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history: `git log --grep '^lint:'` and `git log --grep '^ingest:'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
 
 **Checks:**
 - contradictions between pages;
@@ -9,8 +9,8 @@
 - important topics mentioned without their own knowledge page;
 - missing cross-references;
 - gaps that a web search could fill;
-- `CLAUDE.md` and `AGENTS.md` are identical;
-- each skill's two copies (`.claude/skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md`) are identical;
+- `CLAUDE.md` and `GEMINI.md` are valid short pointers to `AGENTS.md`, and `AGENTS.md` stays within its target budget (≤ 10 KB);
+- every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case and has a matching short stub in `.claude/skills/<name>/SKILL.md` (and vice versa, with no duplicated full copy in `.claude/skills/`);
 - file names are unique across the wiki;
 - every page's frontmatter is valid YAML (no unclosed quotes, broken lists, or bad indentation): Obsidian, Bases, and queries cannot read a broken one;
 - pages follow their template (frontmatter, sections): all sections for most types; for `contact` and `company` pages, only the order and names of the sections present are checked, missing sections are not flagged;
@@ -63,9 +63,9 @@ This document evolves. A wiki created with an older version keeps its old rules 
 - The wiki stores, in `settings.md`, the version it applies (`prompt_version`) and where the prompt comes from (`prompt_source`, by default `https://github.com/zaib-khan/llm-wiki`).
 - The wiki keeps a copy of the applied prompt in `.llm-wiki/prompt-<version>.md`. It is the reference used to detect the user's customizations. `.llm-wiki/` is a hidden folder, so Obsidian does not show it.
 
-**Trigger:** on demand (`update wiki`, or `/update_wiki` in Claude Code). The lint also checks for a newer version and suggests an update (section 9.4).
+**Trigger:** on demand (`update wiki`, or `/update-wiki`). The lint also checks for a newer version and suggests an update (section 9.4).
 
-**The procedure is written once, in `CLAUDE.md` and `AGENTS.md`**, so it works with any agent. The skill `update_wiki` (`.claude/skills/update_wiki/SKILL.md` and its identical copy `.agents/skills/update_wiki/SKILL.md`) is only a shortcut: it tells the agent to apply the `update wiki` procedure of the schema, without repeating it.
+**The full procedure lives once in `.agents/skills/update-wiki/SKILL.md`** (with a short stub in `.claude/skills/update-wiki/SKILL.md`), loaded on demand when triggered. `AGENTS.md` keeps only a 1-line trigger pointing to it, so everyday sessions never pay its context cost.
 
 **Procedure:**
 
@@ -86,7 +86,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
      - **Fill new frontmatter fields only when they can be deduced from the page's content**; otherwise leave them out.
      - **Keep all content and all links**: migrating a page never deletes information.
    - **Conflicts with a customization:** show the user's version and the new version side by side; the user chooses.
-6. **Apply** the validated changes: `CLAUDE.md` and `AGENTS.md` (always identical), templates, `command.md`, `settings.md`, structure, and pages. Re-index search.
+6. **Apply** the validated changes: `AGENTS.md`, the pointer files (`CLAUDE.md`, `GEMINI.md`), the skills (`.agents/skills/` and `.claude/skills/` stubs), templates, `command.md`, `settings.md`, structure, and pages. Re-index search.
 7. **Finish.** Update `prompt_version` in `settings.md`, replace the copy in `.llm-wiki/` with the new version, and commit (`update:`) according to the commit mode (if git is used, section 14).
 8. **Report.** Summarize what changed. Then:
    - **Review checklist:** create a temporary file at the wiki root, named in the wiki's language (`changes-<version>.md` by default; e.g. `changements-<version>.md` in a French wiki). It lists every change applied, grouped (rules and system files, templates, structure, pages), each with a checkbox `- [ ]`, plus the safety commit hash and tag (with git). The user ticks what suits them, notes what does not, and tells the agent. The agent undoes or adjusts the refused points, then **deletes the file**: it is never left in the wiki.

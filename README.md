@@ -68,7 +68,7 @@ Every rule in the prompt is a default: change anything by asking your agent.
 
 The prompt evolves. Each version is published as a git tag, and [`CHANGELOG.md`](CHANGELOG.md) describes what changed. Your wiki remembers which version it applies.
 
-Say `update wiki` (or `/update_wiki` in Claude Code): the agent checks the latest published version, shows you what changed, keeps your own customizations unless you choose otherwise, and secures your wiki first (a git commit, or a backup next to it). If something goes wrong, ask it to restore the previous state, and feel free to [open an issue](https://github.com/zaib-khan/llm-wiki/issues) — describe the problem, but never paste personal content from your wiki.
+Say `update wiki` (or `/update-wiki` in Claude Code): the agent checks the latest published version, shows you what changed, keeps your own customizations unless you choose otherwise, and secures your wiki first (a git commit, or a backup next to it). If something goes wrong, ask it to restore the previous state, and feel free to [open an issue](https://github.com/zaib-khan/llm-wiki/issues) — describe the problem, but never paste personal content from your wiki.
 
 ## Maintaining the prompt
 

@@ -19,7 +19,7 @@
 - **Collection names:** qmd collections are global to the machine, so generic names like `wiki` or `raw` would clash with another wiki. Prefix them with the wiki's folder name: `<wiki>-wiki` (on `wiki/`) and `<wiki>-raw` (on `raw/processed/`).
 - **Re-indexing:** after every ingest and after any change to the wiki or the sources, run `qmd update && qmd embed`. Run `qmd cleanup` if qmd reports orphaned chunks.
 - **Search order:** `qmd search` first (keywords), or `qmd vsearch` (semantic) when the exact words are not enough; never `qmd query` (re-ranking), too slow for everyday use (over 2 minutes in a test, where `qmd search` was twice as fast as the tree and used a third fewer tokens, for about 10% less information found). Then the agent reads the domain page of the topic for context. If qmd is not installed or fails, the agent walks the tree `index.md` → domain page → subdomain page → page (section 11.1); grep comes last.
-- **Other scripts:** when a mechanical task becomes repetitive (checking that `CLAUDE.md` = `AGENTS.md`, unique names, broken links…), the agent may **propose** to write a small script in `scripts/`. Nothing is created without validation.
+- **Other scripts:** when a mechanical task becomes repetitive (checking skill stubs, unique names, broken links…), the agent may **propose** to write a small script in `scripts/`. Nothing is created without validation.
 
 ---
 

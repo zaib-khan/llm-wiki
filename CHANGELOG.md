@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to the LLM Wiki prompt (`zaib-khan-llm-wiki.md`) are documented here.
-A wiki applies these changes with the `update wiki` command (`/update_wiki` in Claude Code).
+A wiki applies these changes with the `update wiki` command (`/update-wiki`).
 Only tagged versions (`vX.Y.Z`) are proposed as updates.
 
 Versions follow `MAJOR.MINOR.PATCH`:
@@ -10,6 +10,18 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - **MAJOR**: structural changes; pages or folders may move.
 
 ## [Unreleased]
+
+### Changed
+- Progressive disclosure and schema budget (sections 5.1, 5.2, 5.8, 6, 7, 8, 9.2, 9.4, 9.6, 16): `AGENTS.md` now has a target budget of ≤ 8–10 KB (~120–150 lines) so it never bloats everyday context or gets truncated by agents. Heavy occasional procedures (`ingest`, `lint`, `update-wiki`) move out of `AGENTS.md` into dedicated on-demand skills; `templates/` is the single source of truth for page sections and frontmatter (no longer repeated in prose in `AGENTS.md`); inactive optional workflows (such as interaction-needs research when unused) are omitted from `AGENTS.md`.
+- Multi-agent single source of truth and kebab-case skills (sections 5.1, 5.8, 7, 8, 9.4, 9.6, 12, 16): `AGENTS.md` is the single canonical schema file, while `CLAUDE.md` and `GEMINI.md` are 3-line pointers (`@AGENTS.md` + fallback instruction). Every skill uses kebab-case (`update-wiki` instead of `update_wiki`, plus `ingest` and `lint`) with its full procedure living once in `.agents/skills/<name>/SKILL.md` and a short stub in `.claude/skills/<name>/SKILL.md` pointing to it.
+
+### Migration from 0.16.0
+- Commit pending changes first (the update's safety commit, step 4 of section 9.6).
+- Extract and preserve any user customizations currently embedded in `CLAUDE.md` / `AGENTS.md` (active interaction guidelines, personal integration triggers, custom rules) before rewriting `AGENTS.md` within the ≤ 8–10 KB budget.
+- Replace `CLAUDE.md` with the 3-line pointer to `AGENTS.md`, and create `GEMINI.md` with the same pointer.
+- Create `.agents/skills/ingest/SKILL.md`, `.agents/skills/lint/SKILL.md`, and `.agents/skills/update-wiki/SKILL.md` with their full procedures, and matching short stubs in `.claude/skills/<name>/SKILL.md`.
+- Remove the old `update_wiki/` folders from `.claude/skills/` and `.agents/skills/`, and convert any existing personal skills in `.claude/skills/` into short stubs pointing to `.agents/skills/`.
+- Update `command.md` to reference `/update-wiki`, `/ingest`, and `/lint`.
 
 ## [0.16.0] - 2026-11-24
 

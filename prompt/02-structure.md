@@ -4,15 +4,22 @@
 
 ```
 my-wiki/
-├── CLAUDE.md              ← schema (always identical to AGENTS.md)
-├── AGENTS.md              ← schema (always identical to CLAUDE.md)
+├── AGENTS.md              ← canonical schema (≤ 8–10 KB; permanent rules + pointers)
+├── CLAUDE.md              ← 3-line pointer to AGENTS.md (@AGENTS.md)
+├── GEMINI.md              ← 3-line pointer to AGENTS.md (@AGENTS.md)
 ├── settings.md            ← user settings (see section 15)
 ├── command.md             ← commands the user can give the agent (see section 7)
 ├── .llm-wiki/             ← copy of the prompt version applied (see section 9.6)
+├── .agents/               ← canonical skills folder (see section 5.8)
+│   └── skills/
+│       ├── ingest/SKILL.md
+│       ├── lint/SKILL.md
+│       └── update-wiki/SKILL.md
 ├── .claude/               ← Claude Code's folder (see section 5.8)
-│   └── skills/update_wiki/SKILL.md  ← skill for `/update_wiki`
-├── .agents/               ← folder read by Codex and other agents (see section 5.8)
-│   └── skills/update_wiki/SKILL.md  ← identical copy
+│   └── skills/
+│       ├── ingest/SKILL.md       ← short stub pointing to .agents/skills/ingest/SKILL.md
+│       ├── lint/SKILL.md         ← short stub pointing to .agents/skills/lint/SKILL.md
+│       └── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
 │
 ├── raw/                   ← inbox: everything arrives here
 │   ├── assets/            ← temporary: images downloaded by the agent
@@ -34,7 +41,7 @@ my-wiki/
 
 1. **Raw sources (`raw/`)** — the source of truth. Articles, PDFs, videos, images, audio, conversations, ideas. Immutable.
 2. **The wiki (`wiki/`)** — markdown pages written and maintained by the agent.
-3. **The schema (`CLAUDE.md`, `AGENTS.md`, `settings.md`, `templates/`)** — the rules, conventions, workflows, and settings that make the agent a disciplined librarian.
+3. **The schema (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `settings.md`, `templates/`, `.agents/skills/`)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
 
 ### 5.3 `raw/` — the inbox
 
@@ -145,13 +152,14 @@ wiki/football/
 | Projects | `<domain>/projects/<project>/<project>.md`; `wiki/projects/<project>/` only for cross-domain projects |
 | Templates | `templates/template-<type>.md` (e.g. `template-user.md`), so they never share a name with a wiki page |
 
-### 5.8 Agent folders: `.claude/` and `.agents/`
+### 5.8 Agent folders: `.agents/` and `.claude/`
 
+- **`.agents/`** is the canonical skills folder read by Codex, Antigravity, Gemini CLI, Cursor, OpenCode, and other agents supporting Agent Skills:
+  - `skills/<name>/SKILL.md`: the single source of truth for every specialized procedure (`ingest`, `lint`, `update-wiki`, and any personal integration). Skill names always use **kebab-case**.
 - **`.claude/`** is Claude Code's folder:
-  - `skills/<name>/SKILL.md`: specialized procedures (e.g. `update_wiki`), invoked with `/<name>`. Each skill has an identical copy in `.agents/skills/` (section 7).
-  - `rules/`: extra instructions for Claude Code only. A rule meant for every agent must be referenced from both `CLAUDE.md` and `AGENTS.md`; a file in `.claude/rules/` alone is not read by Codex.
+  - `skills/<name>/SKILL.md`: a **short stub** for Claude Code — only YAML frontmatter (`name`, `description`) plus a 1-line instruction (`Read and follow .agents/skills/<name>/SKILL.md.`). No symbolic link and no duplicated full copy to keep in sync.
+  - `rules/`: extra instructions for Claude Code only. A rule meant for every agent lives in `AGENTS.md`; a file in `.claude/rules/` alone is not read by other agents.
   - `hooks/`: automatic checks run by Claude Code at certain moments (e.g. after a file is edited). A script placed there does nothing until it is activated in Claude Code's settings; nothing is activated without the user's validation.
-- **`.agents/`** is the folder read by Codex and other agents that support `.agents/skills/`: it holds the identical copies of the skills.
 - **Scripts stay in `scripts/`** at the wiki root (section 12), not in `.claude/`, so every agent and the user can run them.
 - **No subfolder is created in advance** (core principle 1): each one is created only when its first file is needed, with a short README in the wiki's language explaining its role, its prerequisites, and how its content is used. The lint flags empty agent folders like any other empty folder (section 9.4).
 
@@ -170,7 +178,7 @@ The tool's credentials or tokens never go into the wiki: they stay in the tool's
 
 ## 6. Page Types and Templates
 
-The `templates/` folder holds one template per page type, named `template-<type>.md`: `template-user.md`, `template-domain.md`, `template-project.md`, `template-contact.md`, `template-contact-list.md`, `template-company.md`, `template-company-list.md`, `template-entity.md`, `template-knowledge.md`, `template-howto.md`, `template-source.md`, `template-source-list.md`, `template-synthesis.md`. The prefix keeps file names unique across the vault (otherwise `templates/user.md` and `wiki/user.md` would make `[[user]]` ambiguous). The templates' section headings are written in the user's language. Every page the agent creates must follow its template. The user may edit the templates; the agent then follows the new version.
+The `templates/` folder holds one template per page type, named `template-<type>.md`: `template-user.md`, `template-domain.md`, `template-project.md`, `template-contact.md`, `template-contact-list.md`, `template-company.md`, `template-company-list.md`, `template-entity.md`, `template-knowledge.md`, `template-howto.md`, `template-source.md`, `template-source-list.md`, `template-synthesis.md`. **`templates/` is the single source of truth** for each page type's frontmatter fields and section headings: `AGENTS.md` must not repeat template layouts or section lists in prose — it only keeps the compact type invariants and points to `templates/template-<type>.md`. The prefix keeps file names unique across the vault (otherwise `templates/user.md` and `wiki/user.md` would make `[[user]]` ambiguous). The templates' section headings are written in the user's language. Every page the agent creates must follow its template. The user may edit the templates; the agent then follows the new version.
 
 | Type | Purpose |
 |---|---|

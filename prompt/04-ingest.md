@@ -12,7 +12,7 @@ Capturing an idea must cost the user almost nothing: no forms, no required struc
 
 ### 9.2 Ingest — processing the inbox
 
-**Trigger:** only on demand, when the user says `ingest` or `processRaw`.
+**Trigger:** only on demand, when the user says `ingest`, `processRaw`, or `/ingest`. The full ingest procedure lives in `.agents/skills/ingest/SKILL.md` (with a short stub in `.claude/skills/ingest/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`.
 
 **Rhythm:** the agent processes all sources in `raw/` **autonomously**. It only needs the user for things that require their judgment (contradictions, new domains or subdomains, new contact pages, classification doubts). It **does not stop**: it sets these points aside and asks **all its questions at the end**, according to the question style (section 15).
 
