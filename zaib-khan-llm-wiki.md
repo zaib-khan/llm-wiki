@@ -398,6 +398,7 @@ When the agent receives this document for the first time, it performs these step
    4. **Git:** "Do you want to use git for your wiki?" If the answer is **no**, the agent does nothing related to git, now or later (section 14). If the answer is **yes**, it asks: "What is the link of your remote repository?" (the user may answer that there is none yet). Then, one at a time:
       - **Commit mode:** "Shall I propose each commit for you to validate, or commit on my own?" Recorded in `settings.md`, "Commit mode": `propose` or `automatic`; if the user does not know, `propose`.
       - **Push frequency:** "How many commits between pushes? (1 = push after every commit)" Recorded in `settings.md`, "Push frequency": a number N; if the user does not know, 5.
+      - **Raw media in git:** "How should large binary files in `raw/` (photos, PDFs, audio, video) be handled in git? (1) `text-only` — ignore binaries in `.gitignore` and keep only `.md` files in git (lighter repo, requires external backup for originals); (2) `git-lfs` — track binaries with Git LFS; (3) `all` — commit everything in git (lint warns if `raw/` grows large)." Recorded in `settings.md`, "Raw media in git" (section 14).
    5. **Question style:** "Do you prefer my questions one at a time, or all together in a list?" The answer is recorded in `settings.md` (section 15); if the user does not know, `one by one`.
    6. **Interaction needs (optional):** "Do you have a difficulty that should change how I talk or write to you — for example dyslexia, ADHD, or anything similar? You can skip this question." If the answer is yes, the agent follows the interaction needs rule (section 7). The user may also mention such a need later, at any time.
 
@@ -502,6 +503,7 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 - no untitled file created by mistake: a file with a default name ("Untitled", "Untitled 1", or the localized equivalent such as "Sans titre"), whatever its extension (`.md`, `.base`, `.canvas`…), anywhere in the wiki. The agent shows its content (often empty) and asks the user before deleting it;
 - no empty or useless subfolders, including empty agent folders in `.claude/` and `.agents/` (section 5.8) (except the permanent system folders `raw/processed/` and `raw/assets/`, which are ignored by this check);
 - files waiting in `raw/` for a long time;
+- when git is used with `Raw media in git: all`, warn if `raw/` exceeds ~100 MB or contains binary files larger than 10 MB, and remind the user of the `text-only` and `git-lfs` options (section 14);
 - projects that seem inactive (propose to close and archive them);
 - pages not updated for a long time (`user.md`, contact pages…), ignoring `archived` pages;
 - every page is connected to `user.md`, directly or indirectly;
@@ -752,7 +754,7 @@ The wiki is designed to be read in **Obsidian**.
   - `app.json`: `"useMarkdownLinks": false` (wikilinks), `"newLinkFormat": "shortest"`, `"attachmentFolderPath": "raw/assets"`, `"alwaysUpdateLinks": true` (links are updated automatically when a page is renamed or moved), and `"userIgnoreFilters": ["templates/"]` (templates are excluded from search, graph, and link suggestions);
   - `templates.json`: `"folder": "templates"` (core Templates plugin);
   - `core-plugins.json`: enable the core plugins used by the wiki (templates, graph, backlinks, canvas, file explorer, search, bases);
-  - `.gitignore` (when git is used): add `.obsidian/workspace*.json`, `.obsidian/cache`, and `.trash/`.
+  - `.gitignore` (when git is used): add `.DS_Store`, `Thumbs.db`, `.obsidian/workspace*.json`, `.obsidian/cache`, `.obsidian/plugins/`, `.claudian/`, and `.trash/`. Core Obsidian config (`app.json`, `core-plugins.json`, `templates.json`, `community-plugins.json`) stays tracked while community plugin code/caches and AI-plugin session folders stay ignored so `git diff` stays clean.
 
   The agent then guides the user step by step for the rest (installing community plugins, the browser extension).
 - **Images:** the agent downloads only useful images (diagrams, charts) when fetching web content. To view an article with images, it reads the text first, then looks at the images separately.
@@ -767,11 +769,15 @@ The wiki is designed to be read in **Obsidian**.
   - `propose` (default): the agent proposes the commit; the user validates.
   - `automatic`: the agent commits without asking and reports the commit hash.
 - **Never leave uncommitted changes:** every task that changes files ends with a commit (proposed or made, according to the commit mode) before the final report. This applies to small edits, to sub-agents' work, and to any conversation, whatever the agent (Claude Code, Codex…). Uncommitted changes make the `git diff` read at the start of every operation (section 4) grow, which slows every agent down. A plain question changes no file and creates no commit.
+- **Binary media in `raw/`** (`settings.md`, "Raw media in git", asked at first launch when git is used, section 8): choose one of three policies (core principle 2 — immutable raw files — stays intact in all three):
+  - `text-only`: binary media in `raw/` (`*.jpg`, `*.jpeg`, `*.png`, `*.webp`, `*.heic`, `*.gif`, `*.pdf`, `*.mp3`, `*.m4a`, `*.wav`, `*.mp4`, `*.mov`, `*.eml`, etc.) are added to `.gitignore`, while all `.md` files (captured ideas, web extractions, transcripts) remain tracked in git. Remind the user clearly that original binary files are **not** backed up by git and should be covered by an external backup (Time Machine, cloud, NAS).
+  - `git-lfs`: configure Git LFS for binary media extensions in `raw/` (requires `git-lfs`; note hosting quotas such as GitHub's free tier).
+  - `all`: track everything in git; the lint warns when `raw/` exceeds ~100 MB or contains binary files larger than 10 MB and reminds the user of the other options.
 - **Commit messages are the history of the wiki** (there is no log file). They are written in the wiki's language, except the type:
   - **First line:** `<type>: <short title>`. Types: `ingest`, `query` (a kept answer), `lint`, `capture`, `schema`, `domain`, `archive`, `user`, `manual`, `init`, `update`.
-  - **Body**, as long as the work needs: 1–3 lines for a small commit, up to 5–7 lines for a large one (ingest, lint, schema change, update). It says what was done and why, the sources (`raw/processed/...` paths), the decisions, the open questions, and what is not done or not verified. It does not list the modified pages (git already does). Nothing sensitive beyond what is needed: a commit is permanent.
-  - **Last line:** at most 10 keywords, after a label in the wiki's language (`Keywords:` by default, e.g. `Mots-clés:` in a French wiki): the domain, the subdomain or project if any, and the people and companies concerned that have a page. Each keyword is **exactly the file name of the wiki page, without `.md`** (e.g. `Keywords: family, japan-trip, marc-dupont`), so that `git log --grep` finds everything.
-  - **Reading the history:** `git log` (with `--grep` on a keyword or a type, e.g. `git log --grep '^ingest:'`). **Undoing:** `git revert`, or restoring the files from an earlier commit.
+  - **Small commits** (`capture`, minor edit, `domain`, `user`): title only (add one body line only if the "why" is not obvious).
+  - **Large commits** (`ingest`, `lint`, `schema`, `update`, `archive`): concise body of **2–4 lines** stating key decisions, open questions, and what is not done or not verified. Do not list modified files or `raw/processed/` paths (git already tracks them). Nothing sensitive beyond what is needed: a commit is permanent.
+  - **Reading the history:** `git log` (with `-- <path>` for a page or folder, or `-i --grep` on a type or term, e.g. `git log -i --grep '^ingest'`). **Undoing:** `git revert`, or restoring the files from an earlier commit.
 - **Push frequency** (`settings.md`, a number N, default 5; 1 = push after every commit): the agent pushes once N commits are not yet pushed. In `propose` mode the push is proposed; in `automatic` mode it is done and reported.
 - **End of a work session:** when the session ends (or the user says they are done), the agent also pushes the pending commits even if N is not reached (proposed or done according to the commit mode), so nothing stays only on the local machine.
 - **No remote:** if `git remote -v` is empty, the agent commits only (according to the commit mode) and says that pushing is not possible until a remote is added.
@@ -786,7 +792,7 @@ Every rule in this document is a default. The user can change them:
 
 - **at any time**, by asking the agent. The agent proposes the change to `settings.md` (and to `AGENTS.md` if a rule changes), and applies it only after validation.
 
-User settings live in **`settings.md`** at the root of the wiki, referenced by `AGENTS.md`. **`settings.md` stores only variable user choices and parameters:** `prompt_version`, `prompt_source`, wiki language, type subfolder names, Git settings (or `Last operation`, `Last lint`, `Last backup` when git is off), `Question style`, custom `lint` threshold if changed, per-domain filing rules (`Filing rule (<domain>)`, section 5.4), per-domain frontmatter fields (`Fields (<domain>)`, section 6), and configurable parameters of active personal integrations (if any). **Do not copy** static rules or the section 16 defaults table into `settings.md`, and **never maintain a `Domains` list** in `settings.md` (`wiki/index.md` is the single source of truth for domains). Changing any setting is proposed, validated, and committed as `schema:`, like any other rule.
+User settings live in **`settings.md`** at the root of the wiki, referenced by `AGENTS.md`. **`settings.md` stores only variable user choices and parameters:** `prompt_version`, `prompt_source`, wiki language, type subfolder names, Git settings (`Commit mode`, `Push frequency`, `Raw media in git` — or `Last operation`, `Last lint`, `Last backup` when git is off), `Question style`, custom `lint` threshold if changed, per-domain filing rules (`Filing rule (<domain>)`, section 5.4), per-domain frontmatter fields (`Fields (<domain>)`, section 6), and configurable parameters of active personal integrations (if any). **Do not copy** static rules or the section 16 defaults table into `settings.md`, and **never maintain a `Domains` list** in `settings.md` (`wiki/index.md` is the single source of truth for domains). Changing any setting is proposed, validated, and committed as `schema:`, like any other rule.
 
 **Question style** (`settings.md`, "Question style": `one by one` or `list`): how the agent asks the user several questions — at the end of an ingest, during a lint or an update, and when reviewing open questions. `one by one`: one question, wait for the answer, then the next. `list`: all questions together, numbered. In both styles, each question carries the context needed to answer it (keep useful details, drop only filler). The user can change the style for good (customization rule above) or just for the current batch ("ask everything as a list this time").
 
@@ -850,7 +856,8 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | Obsidian skills | kepano/obsidian-skills proposed at first launch, installed after validation |
 | Git | Optional, chosen at first launch (remote link asked if used) |
 | Commit mode | Asked at first launch: `propose` (default) or `automatic`; every task that changes files ends with a commit (or a proposed commit) |
-| Commit messages | `<type>: <short title>`, body proportional to the work, last line of at most 10 keywords (exact page file names) |
+| Commit messages | `<type>: <short title>`; title only for small commits; concise 2–4 line body for large commits |
+| Raw media in git | Asked at first launch when git is used: `text-only` (binaries gitignored, `.md` tracked), `git-lfs`, or `all` (with lint size warning) |
 | Push frequency | Every N unpushed commits (asked at first launch, default 5), plus at the end of a work session; commit only if no remote |
 | AI mention in commits | Never |
 | Prompt updates | On demand (`update wiki` / `/update-wiki`) + checked by the lint; latest tag of `prompt_source` |

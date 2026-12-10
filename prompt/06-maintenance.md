@@ -20,6 +20,7 @@
 - no untitled file created by mistake: a file with a default name ("Untitled", "Untitled 1", or the localized equivalent such as "Sans titre"), whatever its extension (`.md`, `.base`, `.canvas`…), anywhere in the wiki. The agent shows its content (often empty) and asks the user before deleting it;
 - no empty or useless subfolders, including empty agent folders in `.claude/` and `.agents/` (section 5.8) (except the permanent system folders `raw/processed/` and `raw/assets/`, which are ignored by this check);
 - files waiting in `raw/` for a long time;
+- when git is used with `Raw media in git: all`, warn if `raw/` exceeds ~100 MB or contains binary files larger than 10 MB, and remind the user of the `text-only` and `git-lfs` options (section 14);
 - projects that seem inactive (propose to close and archive them);
 - pages not updated for a long time (`user.md`, contact pages…), ignoring `archived` pages;
 - every page is connected to `user.md`, directly or indirectly;
