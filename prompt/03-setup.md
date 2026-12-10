@@ -106,6 +106,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | New company page | Created freely |
 | How-to pages | Created freely; only "Goal" required; `status` + `howto/<status>` tag |
 | Outdated pages | Tag `archived` after validation, kept in place, ignored by staleness checks |
+| System tags | Always English (`archived`, `howto/<status>`, mirrored domain field tags); free-form tags may use the wiki's language |
 | Manual writing | Small edits only, except `howto` pages in `writing` status |
 | `user.md` updates | Free, always reported to the user |
 | Citations | Wiki pages and raw sources |
@@ -118,7 +119,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | Lint trigger | On demand + suggested after 10 ingests or 30 days |
 | Lint fixes | Mechanical: automatic · Content: user decides |
 | Navigation | `wiki/index.md` lists only the main domains, general pages, and cross-domain projects; each domain page lists its direct pages and subdomains (overview at most 15 lines, key facts at most 20) |
-| Open questions | One `<name>-open-questions.md` per domain, subdomain, and project (created when needed, deleted when empty); `wiki/open-questions.md` holds general questions and links |
+| Open questions | One `<name>-open-questions.md` per domain, subdomain, and project (created when needed, deleted when empty); `wiki/open-questions.md` holds general questions and links; system files with no YAML frontmatter |
 | Contradictions | ⚠️ flag in page + user decides |
 | Idea evolution | Visible dated history in the page |
 | Log | None: commit messages are the trace of operations (section 14) |

@@ -270,6 +270,10 @@ The `templates/` folder holds one template per page type, named `template-<type>
 | `source-list` | The list page of a `sources/` folder, linking all its source pages, most recent first |
 | `synthesis` | Comparison, analysis, overview, or a kept answer to a question |
 
+**System files without frontmatter:** `wiki/index.md`, `wiki/open-questions.md`, and `<name>-open-questions.md` are **system files with no YAML frontmatter** (no `type:` field), so they are never picked up as notes by `wiki/dashboard.base` or mistaken for `type: synthesis`.
+
+**System tags:** all system tags stay in **English** (`archived`, `howto/<status>`, and any tags mirroring domain-specific frontmatter fields), matching the English frontmatter field names, so Obsidian Bases filters and queries never break across mixed languages (never mix `archived` and localized equivalents such as `archivé`). Free-form content tags may use the wiki's language.
+
 **Every template starts with a YAML frontmatter**, at least:
 
 ```yaml
@@ -483,7 +487,7 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 
 ### 9.4 Lint — health check
 
-**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history: `git log --grep '^lint:'` and `git log --grep '^ingest:'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
+**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history with case-insensitive matching: `git log -i --grep '^lint'` and `git log -i --grep '^ingest'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
 
 **Checks:**
 - contradictions between pages;
@@ -497,6 +501,8 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 - `.claude/rules/` contains no unscoped rule duplicating `AGENTS.md` (any file there must have `paths:` frontmatter);
 - every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case and has a matching short stub in `.claude/skills/<name>/SKILL.md` (and vice versa, with no duplicated full copy in `.claude/skills/`);
 - file names are unique across the wiki;
+- **case-sensitive consistency** (critical on macOS and Windows case-insensitive filesystems): folder names, `<domain>.md`, `<domain>-sources.md`, `<domain>-contacts.md`, `<domain>-companies.md`, `<domain>-open-questions.md`, and all wikilinks pointing to them match exact casing;
+- system tags are consistently in English (flag localized duplicates such as `archivé` alongside `archived`), and system files (`wiki/index.md`, `wiki/open-questions.md`, `<name>-open-questions.md`) have no YAML frontmatter;
 - every page's frontmatter is valid YAML (no unclosed quotes, broken lists, or bad indentation): Obsidian, Bases, and queries cannot read a broken one;
 - pages follow their template (frontmatter, sections): all sections for most types; for `contact` and `company` pages, only the order and names of the sections present are checked, missing sections are not flagged;
 - no link points to a folder or to a non-note file (including `wiki/dashboard.base`), and no empty note was created by mistake;
@@ -605,7 +611,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
 
 Navigation is a tree: `wiki/index.md` → domain page → subdomain or project page → page. Each level lists only the level just below it, so the agent reads only what it needs and no page is listed twice.
 
-- **`wiki/index.md`** lists only:
+- **`wiki/index.md`** (system file, no YAML frontmatter) lists only:
   - the main domains, each with its link and a summary of 1 to 3 lines;
   - the general pages: `user.md`, `open-questions.md`, and the dashboard `wiki/dashboard.base` when it exists (written as code, never as a link, section 13);
   - the cross-domain projects of `wiki/projects/`.
@@ -616,7 +622,7 @@ Navigation is a tree: `wiki/index.md` → domain page → subdomain or project p
 
 ### 11.2 Open questions
 
-Questions waiting for the user's answer (skipped during a lint or an ingest, or born from the welcome interview) are split by domain, so no single file holds questions about everything.
+Questions waiting for the user's answer (skipped during a lint or an ingest, or born from the welcome interview) are split by domain, so no single file holds questions about everything. Both `wiki/open-questions.md` and `<name>-open-questions.md` are **system files with no YAML frontmatter** (section 6).
 
 - **Per domain, subdomain, and project:** each one has its own file, named `<name>-open-questions.md` and placed in its folder (e.g. `wiki/family/family-open-questions.md`, `wiki/work/company/company-open-questions.md`, `wiki/family/projects/japan-trip/japan-trip-open-questions.md`). The prefix keeps file names unique. Each question has its date and the related page.
 - **Root file `wiki/open-questions.md`:**
@@ -832,6 +838,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | New company page | Created freely |
 | How-to pages | Created freely; only "Goal" required; `status` + `howto/<status>` tag |
 | Outdated pages | Tag `archived` after validation, kept in place, ignored by staleness checks |
+| System tags | Always English (`archived`, `howto/<status>`, mirrored domain field tags); free-form tags may use the wiki's language |
 | Manual writing | Small edits only, except `howto` pages in `writing` status |
 | `user.md` updates | Free, always reported to the user |
 | Citations | Wiki pages and raw sources |
@@ -844,7 +851,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | Lint trigger | On demand + suggested after 10 ingests or 30 days |
 | Lint fixes | Mechanical: automatic · Content: user decides |
 | Navigation | `wiki/index.md` lists only the main domains, general pages, and cross-domain projects; each domain page lists its direct pages and subdomains (overview at most 15 lines, key facts at most 20) |
-| Open questions | One `<name>-open-questions.md` per domain, subdomain, and project (created when needed, deleted when empty); `wiki/open-questions.md` holds general questions and links |
+| Open questions | One `<name>-open-questions.md` per domain, subdomain, and project (created when needed, deleted when empty); `wiki/open-questions.md` holds general questions and links; system files with no YAML frontmatter |
 | Contradictions | ⚠️ flag in page + user decides |
 | Idea evolution | Visible dated history in the page |
 | Log | None: commit messages are the trace of operations (section 14) |

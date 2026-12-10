@@ -17,6 +17,7 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - Strict `settings.md` scope and streamlined personal integrations (sections 5.8, 5.9, 9.4, 15, 16): `settings.md` now stores only variable user choices and parameters (never static rules from `AGENTS.md` or a redundant `Domains` list). Personal integrations live in three places only: the skill (`.agents/skills/` + `.claude/skills/` stub), one trigger line in `AGENTS.md`, and `command.md` (`settings.md` only if the tool has configurable parameters). `.claude/rules/` is restricted to path-scoped (`paths:`) Claude Code rules so rules are never double-loaded alongside `AGENTS.md`.
 - Git hygiene and `raw/` binary media policy (sections 8, 9.4, 13, 14, 15, 16): default `.gitignore` now also ignores `.DS_Store`, `Thumbs.db`, `.obsidian/plugins/`, and `.claudian/` while keeping core Obsidian config tracked. At first launch (when git is used), the agent asks how to handle binary media in `raw/`: `text-only` (binaries gitignored, `.md` tracked, with external-backup reminder), `git-lfs`, or `all` (with a lint warning if `raw/` grows large).
 - Lighter commit messages (sections 14, 16): small commits use the `<type>: <short title>` line only (optional 1-line body if needed); large commits (`ingest`, `lint`, `schema`, `update`, `archive`) use a concise 2–4 line body without listing files or `raw/processed/` paths; the `Keywords:` line is removed (`git log -- <path>` and `git log -i --grep` cover history search).
+- Structural consistency and lint fixes (sections 6, 9.4, 11.1, 11.2, 16): all system tags stay in English (`archived`, `howto/<status>`, mirrored domain field tags) so Obsidian Bases filters never split across languages; `wiki/index.md`, `wiki/open-questions.md`, and `<name>-open-questions.md` are explicitly system files with no YAML frontmatter; the lint now checks exact case-sensitive consistency of domain folders, list/open-questions files, and wikilinks (for macOS/Windows), and detects recent lint/ingest commits with case-insensitive `git log -i --grep '^lint'` and `git log -i --grep '^ingest'`.
 
 ### Migration from 0.16.0
 - Commit pending changes first (the update's safety commit, step 4 of section 9.6).
@@ -29,6 +30,7 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - Remove any unscoped personal-integration files from `.claude/rules/` and replace them with a single trigger line in `AGENTS.md` pointing to the skill in `.agents/skills/`.
 - Append missing entries (`.DS_Store`, `Thumbs.db`, `.obsidian/plugins/`, `.claudian/`) to `.gitignore` when git is used; if plugin binaries are already tracked, ask the user before untracking them (`git rm --cached`).
 - When git is used, ask the `Raw media in git` question once (`text-only`, `git-lfs`, or `all`) and record it in `settings.md` (applies to future files unless the user explicitly asks to untrack or migrate existing binaries).
+- Remove any accidental YAML frontmatter from `wiki/index.md`, `wiki/open-questions.md`, and `<name>-open-questions.md`; normalize any localized system tag duplicates (e.g. `archivé` → `archived`) during migration or at the next lint.
 
 ## [0.16.0] - 2026-11-24
 

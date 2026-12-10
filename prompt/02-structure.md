@@ -196,6 +196,10 @@ The `templates/` folder holds one template per page type, named `template-<type>
 | `source-list` | The list page of a `sources/` folder, linking all its source pages, most recent first |
 | `synthesis` | Comparison, analysis, overview, or a kept answer to a question |
 
+**System files without frontmatter:** `wiki/index.md`, `wiki/open-questions.md`, and `<name>-open-questions.md` are **system files with no YAML frontmatter** (no `type:` field), so they are never picked up as notes by `wiki/dashboard.base` or mistaken for `type: synthesis`.
+
+**System tags:** all system tags stay in **English** (`archived`, `howto/<status>`, and any tags mirroring domain-specific frontmatter fields), matching the English frontmatter field names, so Obsidian Bases filters and queries never break across mixed languages (never mix `archived` and localized equivalents such as `archivé`). Free-form content tags may use the wiki's language.
+
 **Every template starts with a YAML frontmatter**, at least:
 
 ```yaml
