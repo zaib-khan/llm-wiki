@@ -14,6 +14,7 @@ Versions follow `MAJOR.MINOR.PATCH`:
 ### Changed
 - Progressive disclosure and schema budget (sections 5.1, 5.2, 5.8, 6, 7, 8, 9.2, 9.4, 9.6, 16): `AGENTS.md` now has a target budget of ≤ 8–10 KB (~120–150 lines) so it never bloats everyday context or gets truncated by agents. Heavy occasional procedures (`ingest`, `lint`, `update-wiki`) move out of `AGENTS.md` into dedicated on-demand skills; `templates/` is the single source of truth for page sections and frontmatter (no longer repeated in prose in `AGENTS.md`); inactive optional workflows (such as interaction-needs research when unused) are omitted from `AGENTS.md`.
 - Multi-agent single source of truth and kebab-case skills (sections 5.1, 5.8, 7, 8, 9.4, 9.6, 12, 16): `AGENTS.md` is the single canonical schema file, while `CLAUDE.md` and `GEMINI.md` are 3-line pointers (`@AGENTS.md` + fallback instruction). Every skill uses kebab-case (`update-wiki` instead of `update_wiki`, plus `ingest` and `lint`) with its full procedure living once in `.agents/skills/<name>/SKILL.md` and a short stub in `.claude/skills/<name>/SKILL.md` pointing to it.
+- Strict `settings.md` scope and streamlined personal integrations (sections 5.8, 5.9, 9.4, 15, 16): `settings.md` now stores only variable user choices and parameters (never static rules from `AGENTS.md` or a redundant `Domains` list). Personal integrations live in three places only: the skill (`.agents/skills/` + `.claude/skills/` stub), one trigger line in `AGENTS.md`, and `command.md` (`settings.md` only if the tool has configurable parameters). `.claude/rules/` is restricted to path-scoped (`paths:`) Claude Code rules so rules are never double-loaded alongside `AGENTS.md`.
 
 ### Migration from 0.16.0
 - Commit pending changes first (the update's safety commit, step 4 of section 9.6).
@@ -22,6 +23,8 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - Create `.agents/skills/ingest/SKILL.md`, `.agents/skills/lint/SKILL.md`, and `.agents/skills/update-wiki/SKILL.md` with their full procedures, and matching short stubs in `.claude/skills/<name>/SKILL.md`.
 - Remove the old `update_wiki/` folders from `.claude/skills/` and `.agents/skills/`, and convert any existing personal skills in `.claude/skills/` into short stubs pointing to `.agents/skills/`.
 - Update `command.md` to reference `/update-wiki`, `/ingest`, and `/lint`.
+- Trim `settings.md` to variable user choices and parameters only (keep all user values, filing rules, and domain fields; remove duplicated static rules and any `Domains` row).
+- Remove any unscoped personal-integration files from `.claude/rules/` and replace them with a single trigger line in `AGENTS.md` pointing to the skill in `.agents/skills/`.
 
 ## [0.16.0] - 2026-11-24
 

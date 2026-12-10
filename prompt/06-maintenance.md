@@ -10,6 +10,8 @@
 - missing cross-references;
 - gaps that a web search could fill;
 - `CLAUDE.md` and `GEMINI.md` are valid short pointers to `AGENTS.md`, and `AGENTS.md` stays within its target budget (≤ 10 KB);
+- `settings.md` holds only variable user settings (no duplicated static schema rules and no redundant `Domains` list);
+- `.claude/rules/` contains no unscoped rule duplicating `AGENTS.md` (any file there must have `paths:` frontmatter);
 - every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case and has a matching short stub in `.claude/skills/<name>/SKILL.md` (and vice versa, with no duplicated full copy in `.claude/skills/`);
 - file names are unique across the wiki;
 - every page's frontmatter is valid YAML (no unclosed quotes, broken lists, or bad indentation): Obsidian, Bases, and queries cannot read a broken one;

@@ -65,7 +65,7 @@ Every rule in this document is a default. The user can change them:
 
 - **at any time**, by asking the agent. The agent proposes the change to `settings.md` (and to `AGENTS.md` if a rule changes), and applies it only after validation.
 
-User settings live in **`settings.md`** at the root of the wiki, referenced by the schema files. They include the per-domain filing rules (section 5.4) and domain-specific frontmatter fields (section 6); changing them is proposed, validated, and committed as `schema:`, like any other rule.
+User settings live in **`settings.md`** at the root of the wiki, referenced by `AGENTS.md`. **`settings.md` stores only variable user choices and parameters:** `prompt_version`, `prompt_source`, wiki language, type subfolder names, Git settings (or `Last operation`, `Last lint`, `Last backup` when git is off), `Question style`, custom `lint` threshold if changed, per-domain filing rules (`Filing rule (<domain>)`, section 5.4), per-domain frontmatter fields (`Fields (<domain>)`, section 6), and configurable parameters of active personal integrations (if any). **Do not copy** static rules or the section 16 defaults table into `settings.md`, and **never maintain a `Domains` list** in `settings.md` (`wiki/index.md` is the single source of truth for domains). Changing any setting is proposed, validated, and committed as `schema:`, like any other rule.
 
 **Question style** (`settings.md`, "Question style": `one by one` or `list`): how the agent asks the user several questions — at the end of an ingest, during a lint or an update, and when reviewing open questions. `one by one`: one question, wait for the answer, then the next. `list`: all questions together, numbered. In both styles, each question carries the context needed to answer it (keep useful details, drop only filler). The user can change the style for good (customization rule above) or just for the current batch ("ask everything as a list this time").
 
@@ -108,7 +108,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by t
 | Manual writing | Small edits only, except `howto` pages in `writing` status |
 | `user.md` updates | Free, always reported to the user |
 | Citations | Wiki pages and raw sources |
-| Personal integrations | Skill (two copies) + trigger rule referenced from both schema files + `settings.md` + `command.md`, after validation |
+| Personal integrations | Canonical skill (`.agents/skills/` + `.claude/skills/` stub) + 1 trigger line in `AGENTS.md` + `command.md` (`settings.md` only for configurable parameters; never `.claude/rules/`), after validation |
 | Keeping an answer | Agent proposes, user validates (synthesis page + conversation trace) |
 | Answer format | Best suited to the question |
 | Proactive section | 💡 section at the end, only when relevant |

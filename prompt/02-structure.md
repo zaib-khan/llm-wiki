@@ -158,21 +158,21 @@ wiki/football/
   - `skills/<name>/SKILL.md`: the single source of truth for every specialized procedure (`ingest`, `lint`, `update-wiki`, and any personal integration). Skill names always use **kebab-case**.
 - **`.claude/`** is Claude Code's folder:
   - `skills/<name>/SKILL.md`: a **short stub** for Claude Code — only YAML frontmatter (`name`, `description`) plus a 1-line instruction (`Read and follow .agents/skills/<name>/SKILL.md.`). No symbolic link and no duplicated full copy to keep in sync.
-  - `rules/`: extra instructions for Claude Code only. A rule meant for every agent lives in `AGENTS.md`; a file in `.claude/rules/` alone is not read by other agents.
+  - `rules/`: strictly for **Claude Code path-scoped rules** (with YAML `paths:` frontmatter). Files without `paths:` are auto-loaded on every Claude Code turn in addition to `CLAUDE.md`/`AGENTS.md`, so `.claude/rules/` must **never** duplicate or host rules already referenced from `AGENTS.md`. A rule meant for every agent lives in `AGENTS.md`.
   - `hooks/`: automatic checks run by Claude Code at certain moments (e.g. after a file is edited). A script placed there does nothing until it is activated in Claude Code's settings; nothing is activated without the user's validation.
 - **Scripts stay in `scripts/`** at the wiki root (section 12), not in `.claude/`, so every agent and the user can run them.
 - **No subfolder is created in advance** (core principle 1): each one is created only when its first file is needed, with a short README in the wiki's language explaining its role, its prerequisites, and how its content is used. The lint flags empty agent folders like any other empty folder (section 9.4).
 
 ### 5.9 Personal integrations
 
-When the user wants the agent to use a personal tool on its own (a task manager, a calendar, an e-mail tool; e.g. "remind me…" creates a task in their task manager), the agent proposes the integration and, after validation:
+When the user wants the agent to use a personal tool on its own (a task manager, a calendar, an e-mail tool; e.g. "remind me…" creates a task in their task manager), the agent proposes the integration and, after validation, sets it up in **three places only**:
 
-1. creates a skill describing how to use the tool, as two identical copies in `.claude/skills/<name>/` and `.agents/skills/<name>/` (section 7);
-2. adds a trigger rule saying when to use it (the user's phrasings, even when the skill is not named), referenced from both `CLAUDE.md` and `AGENTS.md` (it may live in `.claude/rules/<name>.md`, section 5.8);
-3. adds a row to `settings.md` and the command to `command.md`, so the user knows they can ask for it;
+1. creates the skill describing how to use the tool in `.agents/skills/<name>/SKILL.md` with a short stub in `.claude/skills/<name>/SKILL.md` (section 7);
+2. adds a **single trigger line** in `AGENTS.md` saying when to use it (the user's phrasings, even when the skill is not named → which skill to read); never put it in `.claude/rules/`;
+3. adds the command to `command.md`, so the user knows they can ask for it;
 4. commits it as `schema:` (section 14).
 
-The tool's credentials or tokens never go into the wiki: they stay in the tool's own configuration, outside the wiki. Only the user's personal requests trigger an integration: the word used to ask the agent for work (e.g. "task") is not enough on its own.
+Add a row to `settings.md` **only if** the integration has actual configurable parameters (e.g. a default list or calendar name), never to repeat the trigger or description. The tool's credentials or tokens never go into the wiki: they stay in the tool's own configuration, outside the wiki. Only the user's personal requests trigger an integration: the word used to ask the agent for work (e.g. "task") is not enough on its own.
 
 ---
 
