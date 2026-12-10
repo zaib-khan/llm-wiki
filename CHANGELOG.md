@@ -11,6 +11,8 @@ Versions follow `MAJOR.MINOR.PATCH`:
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-10
+
 ### Changed
 - Progressive disclosure and schema budget (sections 5.1, 5.2, 5.8, 6, 7, 8, 9.2, 9.4, 9.6, 16): `AGENTS.md` now has a target budget of ≤ 8–10 KB (~120–150 lines) so it never bloats everyday context or gets truncated by agents. Heavy occasional procedures (`ingest`, `lint`, `update-wiki`) move out of `AGENTS.md` into dedicated on-demand skills; `templates/` is the single source of truth for page sections and frontmatter (no longer repeated in prose in `AGENTS.md`); inactive optional workflows (such as interaction-needs research when unused) are omitted from `AGENTS.md`.
 - Multi-agent single source of truth, `setup-agent` skill, and kebab-case skills (sections 5.1, 5.8, 7, 8, 9.4, 9.6, 12, 16): `AGENTS.md` and `.agents/skills/` are the universal canonical base, and every skill uses kebab-case (`ingest`, `lint`, `update-wiki`, `setup-agent`, plus personal skills). Thin agent adapters (e.g. `CLAUDE.md` + `.claude/skills/` stubs for Claude Code, `GEMINI.md` for Gemini CLI) are created only for the AI agents the user actually uses (`Agents` in `settings.md`), managed by the new on-demand `setup-agent` skill (`setup agent` / `/setup-agent`). `setup-agent` runs at first launch and at any time to add, update (checking official setup documentation online with permission and offline fallback), or remove AI agent adapters while preserving all `llm-wiki` invariants.
