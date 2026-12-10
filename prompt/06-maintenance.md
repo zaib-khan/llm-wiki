@@ -1,6 +1,6 @@
 ### 9.4 Lint — health check
 
-**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history with case-insensitive matching: `git log -i --grep '^lint'` and `git log -i --grep '^ingest'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
+**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md` if Claude Code is used) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history with case-insensitive matching: `git log -i --grep '^lint'` and `git log -i --grep '^ingest'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
 
 **Checks:**
 - contradictions between pages;
@@ -9,10 +9,10 @@
 - important topics mentioned without their own knowledge page;
 - missing cross-references;
 - gaps that a web search could fill;
-- `CLAUDE.md` and `GEMINI.md` are valid short pointers to `AGENTS.md`, and `AGENTS.md` stays within its target budget (≤ 10 KB);
+- `AGENTS.md` stays within its target budget (≤ 10 KB), and every configured agent's pointer/adapter files (per `Agents` in `settings.md`) exist and remain thin pointers to `AGENTS.md`; flag leftover adapter files for agents not listed in `settings.md` and ask before deleting them;
 - `settings.md` holds only variable user settings (no duplicated static schema rules and no redundant `Domains` list);
 - `.claude/rules/` contains no unscoped rule duplicating `AGENTS.md` (any file there must have `paths:` frontmatter);
-- every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case and has a matching short stub in `.claude/skills/<name>/SKILL.md` (and vice versa, with no duplicated full copy in `.claude/skills/`);
+- every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case; when Claude Code (or another agent requiring stubs) is listed in `settings.md`, every skill has a matching short stub in its adapter folder (and vice versa, with no duplicated full copy);
 - file names are unique across the wiki;
 - **case-sensitive consistency** (critical on macOS and Windows case-insensitive filesystems): folder names, `<domain>.md`, `<domain>-sources.md`, `<domain>-contacts.md`, `<domain>-companies.md`, `<domain>-open-questions.md`, and all wikilinks pointing to them match exact casing;
 - system tags are consistently in English (flag localized duplicates such as `archivé` alongside `archived`), and system files (`wiki/index.md`, `wiki/open-questions.md`, `<name>-open-questions.md`) have no YAML frontmatter;
@@ -70,7 +70,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
 
 **Trigger:** on demand (`update wiki`, or `/update-wiki`). The lint also checks for a newer version and suggests an update (section 9.4).
 
-**The full procedure lives once in `.agents/skills/update-wiki/SKILL.md`** (with a short stub in `.claude/skills/update-wiki/SKILL.md`), loaded on demand when triggered. `AGENTS.md` keeps only a 1-line trigger pointing to it, so everyday sessions never pay its context cost.
+**The full procedure lives once in `.agents/skills/update-wiki/SKILL.md`** (with a short stub in `.claude/skills/update-wiki/SKILL.md` if Claude Code is used), loaded on demand when triggered. `AGENTS.md` keeps only a 1-line trigger pointing to it, so everyday sessions never pay its context cost.
 
 **Procedure:**
 
@@ -91,7 +91,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
      - **Fill new frontmatter fields only when they can be deduced from the page's content**; otherwise leave them out.
      - **Keep all content and all links**: migrating a page never deletes information.
    - **Conflicts with a customization:** show the user's version and the new version side by side; the user chooses.
-6. **Apply** the validated changes: `AGENTS.md`, the pointer files (`CLAUDE.md`, `GEMINI.md`), the skills (`.agents/skills/` and `.claude/skills/` stubs), templates, `command.md`, `settings.md`, structure, and pages. Re-index search.
+6. **Apply** the validated changes: `AGENTS.md`, active agent adapters (per `Agents` in `settings.md`), the skills (`.agents/skills/` and active stubs), templates, `command.md`, `settings.md`, structure, and pages. Re-index search.
 7. **Finish.** Update `prompt_version` in `settings.md`, replace the copy in `.llm-wiki/` with the new version, and commit (`update:`) according to the commit mode (if git is used, section 14).
 8. **Report.** Summarize what changed. Then:
    - **Review checklist:** create a temporary file at the wiki root, named in the wiki's language (`changes-<version>.md` by default; e.g. `changements-<version>.md` in a French wiki). It lists every change applied, grouped (rules and system files, templates, structure, pages), each with a checkbox `- [ ]`, plus the safety commit hash and tag (with git). The user ticks what suits them, notes what does not, and tells the agent. The agent undoes or adjusts the refused points, then **deletes the file**: it is never left in the wiki.

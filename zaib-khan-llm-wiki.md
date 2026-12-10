@@ -4,7 +4,7 @@ A pattern for building a personal knowledge base — a second brain — with an 
 
 Version: 0.16.0 · Source: https://github.com/zaib-khan/llm-wiki
 
-This is a source file. Give it to your LLM agent (Claude Code, Codex, OpenCode, Cursor, or any other). The agent will read it, ask you a few short questions, and build your wiki with you: the folder structure, the templates, the canonical schema file (`AGENTS.md`, with short pointers in `CLAUDE.md` and `GEMINI.md`), and the on-demand skills that will guide every future session. The rules below are defaults: precise enough to be applied as-is, and every one of them can be changed to fit you.
+This is a source file. Give it to your LLM agent (Claude Code, Codex, OpenCode, Cursor, or any other). The agent will read it, ask you a few short questions, and build your wiki with you: the folder structure, the templates, the canonical schema file (`AGENTS.md`, plus thin pointers/adapters only for the AI agents you use), and the on-demand skills that will guide every future session. The rules below are defaults: precise enough to be applied as-is, and every one of them can be changed to fit you.
 
 ---
 
@@ -42,7 +42,7 @@ The agent must follow these principles at all times:
 4. **The structure is defined, not improvised.** The agent files content according to the rules of this document, not according to its own taste. The user must always be able to find their way.
 5. **The agent proposes, the user validates** for every structural or sensitive decision: new domains and subdomains, new contact pages, schema changes, keeping a query answer, web searches, and commits and pushes when the commit mode is `propose` (section 14).
 6. **`user.md` is the center of everything.** Every page is connected to it, directly or indirectly.
-7. **Language.** The wiki content, `command.md`, and the templates' content are written in the user's preferred language. The schema files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `settings.md`) and the wiki's skills are written in English. System files and folders keep English names, except the type subfolders, named in the wiki's language (section 5.5).
+7. **Language.** The wiki content, `command.md`, and the templates' content are written in the user's preferred language. The schema files (`AGENTS.md`, `settings.md`, any agent adapter files such as `CLAUDE.md` or `GEMINI.md`) and the wiki's skills are written in English. System files and folders keep English names, except the type subfolders, named in the wiki's language (section 5.5).
 8. **Transparency.** The agent always reports what it created, changed, or deleted.
 
 ---
@@ -79,8 +79,8 @@ The agent must follow these principles at all times:
 ```
 my-wiki/
 ├── AGENTS.md              ← canonical schema (≤ 8–10 KB; permanent rules + pointers)
-├── CLAUDE.md              ← 3-line pointer to AGENTS.md (@AGENTS.md)
-├── GEMINI.md              ← 3-line pointer to AGENTS.md (@AGENTS.md)
+├── CLAUDE.md              ← 3-line pointer to AGENTS.md (created only if Claude Code is used)
+├── GEMINI.md              ← 3-line pointer to AGENTS.md (created only if Gemini CLI / a GEMINI.md agent is used)
 ├── settings.md            ← user settings (see section 15)
 ├── command.md             ← commands the user can give the agent (see section 7)
 ├── .llm-wiki/             ← copy of the prompt version applied (see section 9.6)
@@ -88,12 +88,14 @@ my-wiki/
 │   └── skills/
 │       ├── ingest/SKILL.md
 │       ├── lint/SKILL.md
-│       └── update-wiki/SKILL.md
-├── .claude/               ← Claude Code's folder (see section 5.8)
+│       ├── update-wiki/SKILL.md
+│       └── setup-agent/SKILL.md
+├── .claude/               ← Claude Code's folder (created only if Claude Code is used; see section 5.8)
 │   └── skills/
 │       ├── ingest/SKILL.md       ← short stub pointing to .agents/skills/ingest/SKILL.md
 │       ├── lint/SKILL.md         ← short stub pointing to .agents/skills/lint/SKILL.md
-│       └── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
+│       ├── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
+│       └── setup-agent/SKILL.md  ← short stub pointing to .agents/skills/setup-agent/SKILL.md
 │
 ├── raw/                   ← inbox: everything arrives here
 │   ├── assets/            ← temporary: images downloaded by the agent
@@ -115,7 +117,7 @@ my-wiki/
 
 1. **Raw sources (`raw/`)** — the source of truth. Articles, PDFs, videos, images, audio, conversations, ideas. Immutable.
 2. **The wiki (`wiki/`)** — markdown pages written and maintained by the agent.
-3. **The schema (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `settings.md`, `templates/`, `.agents/skills/`)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
+3. **The schema (`AGENTS.md`, `settings.md`, `templates/`, `.agents/skills/`, and any active agent adapters)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
 
 ### 5.3 `raw/` — the inbox
 
@@ -228,9 +230,9 @@ wiki/football/
 
 ### 5.8 Agent folders: `.agents/` and `.claude/`
 
-- **`.agents/`** is the canonical skills folder read by Codex, Antigravity, Gemini CLI, Cursor, OpenCode, and other agents supporting Agent Skills:
-  - `skills/<name>/SKILL.md`: the single source of truth for every specialized procedure (`ingest`, `lint`, `update-wiki`, and any personal integration). Skill names always use **kebab-case**.
-- **`.claude/`** is Claude Code's folder:
+- **`.agents/`** is the universal canonical skills folder read by Codex, Antigravity, Gemini CLI, Cursor, OpenCode, and other agents supporting Agent Skills:
+  - `skills/<name>/SKILL.md`: the single source of truth for every specialized procedure (`ingest`, `lint`, `update-wiki`, `setup-agent`, and any personal integration). Skill names always use **kebab-case**.
+- **`.claude/`** (and any other agent-specific folder or pointer file) is **created only when that agent is selected** in `settings.md` (`Agents`), managed by the `setup-agent` skill (section 7):
   - `skills/<name>/SKILL.md`: a **short stub** for Claude Code — only YAML frontmatter (`name`, `description`) plus a 1-line instruction (`Read and follow .agents/skills/<name>/SKILL.md.`). No symbolic link and no duplicated full copy to keep in sync.
   - `rules/`: strictly for **Claude Code path-scoped rules** (with YAML `paths:` frontmatter). Files without `paths:` are auto-loaded on every Claude Code turn in addition to `CLAUDE.md`/`AGENTS.md`, so `.claude/rules/` must **never** duplicate or host rules already referenced from `AGENTS.md`. A rule meant for every agent lives in `AGENTS.md`.
   - `hooks/`: automatic checks run by Claude Code at certain moments (e.g. after a file is edited). A script placed there does nothing until it is activated in Claude Code's settings; nothing is activated without the user's validation.
@@ -241,7 +243,7 @@ wiki/football/
 
 When the user wants the agent to use a personal tool on its own (a task manager, a calendar, an e-mail tool; e.g. "remind me…" creates a task in their task manager), the agent proposes the integration and, after validation, sets it up in **three places only**:
 
-1. creates the skill describing how to use the tool in `.agents/skills/<name>/SKILL.md` with a short stub in `.claude/skills/<name>/SKILL.md` (section 7);
+1. creates the skill describing how to use the tool in `.agents/skills/<name>/SKILL.md`, plus a matching short stub in `.claude/skills/<name>/SKILL.md` (or any other active agent's skill adapter) only if that agent is configured in `settings.md` (section 7);
 2. adds a **single trigger line** in `AGENTS.md` saying when to use it (the user's phrasings, even when the skill is not named → which skill to read); never put it in `.claude/rules/`;
 3. adds the command to `command.md`, so the user knows they can ask for it;
 4. commits it as `schema:` (section 14).
@@ -355,12 +357,17 @@ A domain page never lists the pages of its subdomains or projects: each level li
 
 ## 7. Schema Files
 
-- **`AGENTS.md` is the single canonical schema file.**
-- **`CLAUDE.md` and `GEMINI.md` are short 3-line pointer files** containing `@AGENTS.md` plus a fallback instruction (`Read and follow AGENTS.md for all wiki rules and conventions.`). Tools that expand `@AGENTS.md` load the schema once; tools that do not still know where to read. There is only one file to maintain, with zero drift and no double loading.
+- **`AGENTS.md` and `.agents/skills/` are always the universal canonical base.**
+- **Per-agent adapters are created only for the AI agents the user actually uses** (recorded in `settings.md`, `Agents`), via the **`setup-agent`** skill. For example, when Claude Code is used, `CLAUDE.md` is a 3-line pointer (`@AGENTS.md` + fallback line `Read and follow AGENTS.md for all wiki rules and conventions.`) and `.claude/skills/<name>/SKILL.md` holds short stubs; when Gemini CLI (or another `GEMINI.md` agent) is used, `GEMINI.md` is the same 3-line pointer; Codex, Antigravity, Cursor, and OpenCode read `AGENTS.md` and `.agents/skills/` natively and need no extra adapter. Tools that expand `@AGENTS.md` load the schema once; tools that do not still know where to read. There is only one file to maintain, with zero drift and no double loading.
 - **Size budget (progressive disclosure):** keep `AGENTS.md` **under 8–10 KB (~120–150 lines)** so it never bloats everyday context or gets truncated by agents (which would silently cut Obsidian, Search, and Git rules).
-  - **What stays in `AGENTS.md` (always loaded):** core principles and invariants, compact folder tree, always-active rules (`capture`, `query`, manual-edit handling, Search/qmd, Obsidian, Git, and a 2–3 line `close-project` summary), short pointers to `templates/` and `settings.md`, a compact table pointing to on-demand skills (`ingest`, `lint`, `update-wiki`, plus personal integrations), and active customizations only.
-  - **What stays out of `AGENTS.md`:** heavy occasional procedures (`ingest`, `lint`, `update-wiki`) — which live in full inside `.agents/skills/<name>/SKILL.md` and are loaded only when invoked; prose copies of template sections or frontmatter (`templates/` is the single source of truth); inactive optional procedures (such as the interaction-needs research workflow when no need is declared); and repeated rules (state each invariant once).
-- **Skills (kebab-case):** every wiki skill uses **kebab-case** (`ingest`, `lint`, `update-wiki`, and any personal skill). The full procedure lives once in `.agents/skills/<name>/SKILL.md`; `.claude/skills/<name>/SKILL.md` is a short stub (YAML frontmatter `name` and `description` + 1-line instruction to read and follow `.agents/skills/<name>/SKILL.md`). No symbolic links.
+  - **What stays in `AGENTS.md` (always loaded):** core principles and invariants, compact folder tree, always-active rules (`capture`, `query`, manual-edit handling, Search/qmd, Obsidian, Git, and a 2–3 line `close-project` summary), short pointers to `templates/` and `settings.md`, a compact table pointing to on-demand skills (`ingest`, `lint`, `update-wiki`, `setup-agent`, plus personal integrations), and active customizations only.
+  - **What stays out of `AGENTS.md`:** heavy occasional procedures (`ingest`, `lint`, `update-wiki`, `setup-agent`) — which live in full inside `.agents/skills/<name>/SKILL.md` and are loaded only when invoked; prose copies of template sections or frontmatter (`templates/` is the single source of truth); inactive optional procedures (such as the interaction-needs research workflow when no need is declared); and repeated rules (state each invariant once).
+- **Skills (kebab-case):** every wiki skill uses **kebab-case** (`ingest`, `lint`, `update-wiki`, `setup-agent`, and any personal skill). The full procedure lives once in `.agents/skills/<name>/SKILL.md`; when Claude Code is active, `.claude/skills/<name>/SKILL.md` is a short stub (YAML frontmatter `name` and `description` + 1-line instruction to read and follow `.agents/skills/<name>/SKILL.md`). No symbolic links.
+- **Adapting to your AI agents (`setup-agent` skill):**
+  - **Trigger:** run during first launch (section 8), and on demand at any time (`setup agent` or `/setup-agent`). The full procedure lives in `.agents/skills/setup-agent/SKILL.md` (with a stub in `.claude/skills/setup-agent/SKILL.md` when Claude Code is active), not embedded in `AGENTS.md`.
+  - **On an existing wiki:** read `Agents` in `settings.md`, show the currently configured agent(s), and offer three actions: (1) **add a new agent**, (2) **update an existing agent's setup** (re-check its latest official conventions/guidelines online and propose updates or cleanup to its pointer/stub files), or (3) **remove an agent** (propose deleting its unused pointer/stub files and removing it from `settings.md`).
+  - **Official documentation check (for Add or Update):** ask permission to check the **official documentation** of each selected agent online (current instruction file, skills folder, whether it natively supports `AGENTS.md` and `.agents/skills/`). If declined or offline, fall back to the built-in defaults above. Do not create a wiki `knowledge` page for this technical check.
+  - **Strict invariants:** `AGENTS.md` (≤ 8–10 KB) and `.agents/skills/` always remain the single canonical source of truth; adapters must stay thin pointers/stubs with zero duplicated rules or double loading. Propose all additions, updates, or removals for user validation before writing, update `Agents` in `settings.md`, and commit as `schema:`.
 - `AGENTS.md` references `settings.md`, `templates/`, and `.agents/skills/` as code, never as links (see section 13).
 - **The schema evolves with the user.** When the agent sees that a new convention would help, it proposes the change; the user validates before anything is written.
 - Every schema change is committed as `schema:` (section 14).
@@ -386,6 +393,7 @@ At the root of the wiki, `command.md` lists **every command the user can give th
 | `settings` | Shows the current settings and lets the user change one (section 15). |
 | `commands` | Shows the content of `command.md`. |
 | `update wiki` / `/update-wiki` | Checks whether a newer version of this prompt is published, shows what changed, and updates the wiki's rules, templates, and structure after validation (section 9.6). |
+| `setup agent` / `/setup-agent` | Adds, updates (checking official docs online), or removes AI agent adapters (e.g. `CLAUDE.md`, `GEMINI.md`, `.claude/skills/` stubs) so the wiki matches only the AI agents you use (section 7). |
 
 `command.md` must stay in sync with the schema: whenever a command is added, changed, or removed, the agent proposes the update of `command.md` together with `AGENTS.md`.
 
@@ -399,15 +407,16 @@ When the agent receives this document for the first time, it performs these step
    1. **Language:** "Which language do you want your wiki in?"
    2. **Name:** "What is your name?" — nothing more. It creates `wiki/user.md` with the name only.
    3. **First domain:** "What first domain do you want to create?" (work, family, or anything else). It creates the domain folder and its domain page.
-   4. **Git:** "Do you want to use git for your wiki?" If the answer is **no**, the agent does nothing related to git, now or later (section 14). If the answer is **yes**, it asks: "What is the link of your remote repository?" (the user may answer that there is none yet). Then, one at a time:
+   4. **AI agents:** "Which AI agent(s) will you use with this wiki? (e.g. Claude Code, Codex, Antigravity, Gemini CLI, Cursor…)" The agent may pre-suggest the currently running agent and ask if the user uses others. Recorded in `settings.md` (`Agents`).
+   5. **Git:** "Do you want to use git for your wiki?" If the answer is **no**, the agent does nothing related to git, now or later (section 14). If the answer is **yes**, it asks: "What is the link of your remote repository?" (the user may answer that there is none yet). Then, one at a time:
       - **Commit mode:** "Shall I propose each commit for you to validate, or commit on my own?" Recorded in `settings.md`, "Commit mode": `propose` or `automatic`; if the user does not know, `propose`.
       - **Push frequency:** "How many commits between pushes? (1 = push after every commit)" Recorded in `settings.md`, "Push frequency": a number N; if the user does not know, 5.
       - **Raw media in git:** "How should large binary files in `raw/` (photos, PDFs, audio, video) be handled in git? (1) `text-only` — ignore binaries in `.gitignore` and keep only `.md` files in git (lighter repo, requires external backup for originals); (2) `git-lfs` — track binaries with Git LFS; (3) `all` — commit everything in git (lint warns if `raw/` grows large)." Recorded in `settings.md`, "Raw media in git" (section 14).
-   5. **Question style:** "Do you prefer my questions one at a time, or all together in a list?" The answer is recorded in `settings.md` (section 15); if the user does not know, `one by one`.
-   6. **Interaction needs (optional):** "Do you have a difficulty that should change how I talk or write to you — for example dyslexia, ADHD, or anything similar? You can skip this question." If the answer is yes, the agent follows the interaction needs rule (section 7). The user may also mention such a need later, at any time.
+   6. **Question style:** "Do you prefer my questions one at a time, or all together in a list?" The answer is recorded in `settings.md` (section 15); if the user does not know, `one by one`.
+   7. **Interaction needs (optional):** "Do you have a difficulty that should change how I talk or write to you — for example dyslexia, ADHD, or anything similar? You can skip this question." If the answer is yes, the agent follows the interaction needs rule (section 7). The user may also mention such a need later, at any time.
 
    That is all. Everything else (who the user is, other domains, settings) will come with time, through captures, ingests, and the agent's questions. Open questions that arise from the interview (e.g. the user's job, a short self-presentation) are added to the open questions (section 11.2). The defaults (section 16) apply until the user changes them.
-2. **Create the structure:** `raw/` (with `processed/` and `assets/`), `templates/` (all `template-<type>.md` files), `wiki/` (`index.md` listing the first domain and the general pages, section 11.1; `open-questions.md`), `AGENTS.md` (within the ≤ 8–10 KB budget), the 3-line pointer files `CLAUDE.md` and `GEMINI.md`, `settings.md` (including `prompt_version` and `prompt_source`, see section 9.6, and the type subfolder names in the wiki's language, see section 5.5), `command.md`. Save a copy of this document in `.llm-wiki/prompt-<version>.md`. Create the three core on-demand skills (`ingest`, `lint`, `update-wiki`) in `.agents/skills/<name>/SKILL.md` with matching short stubs in `.claude/skills/<name>/SKILL.md`, whatever the agent used (sections 7, 9.2, 9.4, 9.6).
+2. **Create the structure:** `raw/` (with `processed/` and `assets/`), `templates/` (all `template-<type>.md` files), `wiki/` (`index.md` listing the first domain and the general pages, section 11.1; `open-questions.md`), `AGENTS.md` (within the ≤ 8–10 KB budget), `settings.md` (including `prompt_version`, `prompt_source`, `Agents`, and the type subfolder names in the wiki's language, see sections 5.5 and 9.6), `command.md`. Save a copy of this document in `.llm-wiki/prompt-<version>.md`. Create the four core on-demand skills (`ingest`, `lint`, `update-wiki`, `setup-agent`) in `.agents/skills/<name>/SKILL.md`, then run `setup-agent` once to configure only the adapters needed for the chosen AI agent(s) (sections 7, 9.2, 9.4, 9.6).
 3. **Install search:** check whether qmd is already installed; install it only if needed. Create the wiki's collections with prefixed names and index them (section 12). If installation fails, explain why and fall back to the tree `index.md` → domain pages, plus grep (section 12).
 4. **Configure Obsidian:** write the settings listed in section 13 to `.obsidian/`, create the dashboard `wiki/dashboard.base` (section 13), propose installing kepano's Obsidian skills (section 13; only after validation and if the agent supports skills), and give the user a step-by-step guide for the rest.
 5. **Initialize git** (only if the user chose to use git): run `git init` only if the folder is not already a repository, and add the remote repository given by the user, if any (section 14).
@@ -429,7 +438,7 @@ Capturing an idea must cost the user almost nothing: no forms, no required struc
 
 ### 9.2 Ingest — processing the inbox
 
-**Trigger:** only on demand, when the user says `ingest`, `processRaw`, or `/ingest`. The full ingest procedure lives in `.agents/skills/ingest/SKILL.md` (with a short stub in `.claude/skills/ingest/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`.
+**Trigger:** only on demand, when the user says `ingest`, `processRaw`, or `/ingest`. The full ingest procedure lives in `.agents/skills/ingest/SKILL.md` (with a short stub in `.claude/skills/ingest/SKILL.md` if Claude Code is used) and is loaded on demand, not embedded in `AGENTS.md`.
 
 **Rhythm:** the agent processes all sources in `raw/` **autonomously**. It only needs the user for things that require their judgment (contradictions, new domains or subdomains, new contact pages, classification doubts). It **does not stop**: it sets these points aside and asks **all its questions at the end**, according to the question style (section 15).
 
@@ -489,7 +498,7 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 
 ### 9.4 Lint — health check
 
-**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md`) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history with case-insensitive matching: `git log -i --grep '^lint'` and `git log -i --grep '^ingest'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
+**Trigger:** on demand (`lint` or `/lint`), and the agent **suggests** a lint when the threshold is reached: **10 ingests or 30 days since the last lint, whichever comes first** (configurable). The full lint procedure lives in `.agents/skills/lint/SKILL.md` (with a short stub in `.claude/skills/lint/SKILL.md` if Claude Code is used) and is loaded on demand, not embedded in `AGENTS.md`. With git, the agent finds them in the history with case-insensitive matching: `git log -i --grep '^lint'` and `git log -i --grep '^ingest'` (section 14). Without git, it records the date of the last lint in `settings.md` ("Last lint") and suggests a lint after 30 days.
 
 **Checks:**
 - contradictions between pages;
@@ -498,10 +507,10 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 - important topics mentioned without their own knowledge page;
 - missing cross-references;
 - gaps that a web search could fill;
-- `CLAUDE.md` and `GEMINI.md` are valid short pointers to `AGENTS.md`, and `AGENTS.md` stays within its target budget (≤ 10 KB);
+- `AGENTS.md` stays within its target budget (≤ 10 KB), and every configured agent's pointer/adapter files (per `Agents` in `settings.md`) exist and remain thin pointers to `AGENTS.md`; flag leftover adapter files for agents not listed in `settings.md` and ask before deleting them;
 - `settings.md` holds only variable user settings (no duplicated static schema rules and no redundant `Domains` list);
 - `.claude/rules/` contains no unscoped rule duplicating `AGENTS.md` (any file there must have `paths:` frontmatter);
-- every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case and has a matching short stub in `.claude/skills/<name>/SKILL.md` (and vice versa, with no duplicated full copy in `.claude/skills/`);
+- every skill in `.agents/skills/<name>/SKILL.md` uses kebab-case; when Claude Code (or another agent requiring stubs) is listed in `settings.md`, every skill has a matching short stub in its adapter folder (and vice versa, with no duplicated full copy);
 - file names are unique across the wiki;
 - **case-sensitive consistency** (critical on macOS and Windows case-insensitive filesystems): folder names, `<domain>.md`, `<domain>-sources.md`, `<domain>-contacts.md`, `<domain>-companies.md`, `<domain>-open-questions.md`, and all wikilinks pointing to them match exact casing;
 - system tags are consistently in English (flag localized duplicates such as `archivé` alongside `archived`), and system files (`wiki/index.md`, `wiki/open-questions.md`, `<name>-open-questions.md`) have no YAML frontmatter;
@@ -559,7 +568,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
 
 **Trigger:** on demand (`update wiki`, or `/update-wiki`). The lint also checks for a newer version and suggests an update (section 9.4).
 
-**The full procedure lives once in `.agents/skills/update-wiki/SKILL.md`** (with a short stub in `.claude/skills/update-wiki/SKILL.md`), loaded on demand when triggered. `AGENTS.md` keeps only a 1-line trigger pointing to it, so everyday sessions never pay its context cost.
+**The full procedure lives once in `.agents/skills/update-wiki/SKILL.md`** (with a short stub in `.claude/skills/update-wiki/SKILL.md` if Claude Code is used), loaded on demand when triggered. `AGENTS.md` keeps only a 1-line trigger pointing to it, so everyday sessions never pay its context cost.
 
 **Procedure:**
 
@@ -580,7 +589,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
      - **Fill new frontmatter fields only when they can be deduced from the page's content**; otherwise leave them out.
      - **Keep all content and all links**: migrating a page never deletes information.
    - **Conflicts with a customization:** show the user's version and the new version side by side; the user chooses.
-6. **Apply** the validated changes: `AGENTS.md`, the pointer files (`CLAUDE.md`, `GEMINI.md`), the skills (`.agents/skills/` and `.claude/skills/` stubs), templates, `command.md`, `settings.md`, structure, and pages. Re-index search.
+6. **Apply** the validated changes: `AGENTS.md`, active agent adapters (per `Agents` in `settings.md`), the skills (`.agents/skills/` and active stubs), templates, `command.md`, `settings.md`, structure, and pages. Re-index search.
 7. **Finish.** Update `prompt_version` in `settings.md`, replace the copy in `.llm-wiki/` with the new version, and commit (`update:`) according to the commit mode (if git is used, section 14).
 8. **Report.** Summarize what changed. Then:
    - **Review checklist:** create a temporary file at the wiki root, named in the wiki's language (`changes-<version>.md` by default; e.g. `changements-<version>.md` in a French wiki). It lists every change applied, grouped (rules and system files, templates, structure, pages), each with a checkbox `- [ ]`, plus the safety commit hash and tag (with git). The user ticks what suits them, notes what does not, and tells the agent. The agent undoes or adjusts the refused points, then **deletes the file**: it is never left in the wiki.
@@ -800,7 +809,7 @@ Every rule in this document is a default. The user can change them:
 
 - **at any time**, by asking the agent. The agent proposes the change to `settings.md` (and to `AGENTS.md` if a rule changes), and applies it only after validation.
 
-User settings live in **`settings.md`** at the root of the wiki, referenced by `AGENTS.md`. **`settings.md` stores only variable user choices and parameters:** `prompt_version`, `prompt_source`, wiki language, type subfolder names, Git settings (`Commit mode`, `Push frequency`, `Raw media in git` — or `Last operation`, `Last lint`, `Last backup` when git is off), `Question style`, custom `lint` threshold if changed, per-domain filing rules (`Filing rule (<domain>)`, section 5.4), per-domain frontmatter fields (`Fields (<domain>)`, section 6), and configurable parameters of active personal integrations (if any). **Do not copy** static rules or the section 16 defaults table into `settings.md`, and **never maintain a `Domains` list** in `settings.md` (`wiki/index.md` is the single source of truth for domains). Changing any setting is proposed, validated, and committed as `schema:`, like any other rule.
+User settings live in **`settings.md`** at the root of the wiki, referenced by `AGENTS.md`. **`settings.md` stores only variable user choices and parameters:** `prompt_version`, `prompt_source`, wiki language, type subfolder names, `Agents` (configured AI agents), Git settings (`Commit mode`, `Push frequency`, `Raw media in git` — or `Last operation`, `Last lint`, `Last backup` when git is off), `Question style`, custom `lint` threshold if changed, per-domain filing rules (`Filing rule (<domain>)`, section 5.4), per-domain frontmatter fields (`Fields (<domain>)`, section 6), and configurable parameters of active personal integrations (if any). **Do not copy** static rules or the section 16 defaults table into `settings.md`, and **never maintain a `Domains` list** in `settings.md` (`wiki/index.md` is the single source of truth for domains). Changing any setting is proposed, validated, and committed as `schema:`, like any other rule.
 
 **Question style** (`settings.md`, "Question style": `one by one` or `list`): how the agent asks the user several questions — at the end of an ingest, during a lint or an update, and when reviewing open questions. `one by one`: one question, wait for the answer, then the next. `list`: all questions together, numbered. In both styles, each question carries the context needed to answer it (keep useful details, drop only filler). The user can change the style for good (customization rule above) or just for the current batch ("ask everything as a list this time").
 
@@ -814,8 +823,8 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 |---|---|
 | Wiki language | User's preferred language |
 | System file and folder names | English |
-| Schema files | `AGENTS.md` canonical (≤ 8–10 KB / ~120–150 lines); `CLAUDE.md` and `GEMINI.md` 3-line `@AGENTS.md` pointers; English |
-| Skills | Kebab-case (`ingest`, `lint`, `update-wiki`, personal skills); canonical in `.agents/skills/<name>/SKILL.md`, short stub in `.claude/skills/<name>/SKILL.md` |
+| Schema files | `AGENTS.md` canonical (≤ 8–10 KB / ~120–150 lines); thin adapters (e.g. `CLAUDE.md`, `GEMINI.md`) created only for the AI agents listed in `settings.md` (`Agents`) via `setup-agent`; English |
+| Skills | Kebab-case (`ingest`, `lint`, `update-wiki`, `setup-agent`, personal skills); canonical in `.agents/skills/<name>/SKILL.md`, short stubs in `.claude/skills/<name>/SKILL.md` only when Claude Code is active |
 | `command.md` and templates language | User's language |
 | Template file names | `template-<type>.md` |
 | Type subfolder names | Wiki's language (fixed at first launch in `settings.md`) |

@@ -5,8 +5,8 @@
 ```
 my-wiki/
 ├── AGENTS.md              ← canonical schema (≤ 8–10 KB; permanent rules + pointers)
-├── CLAUDE.md              ← 3-line pointer to AGENTS.md (@AGENTS.md)
-├── GEMINI.md              ← 3-line pointer to AGENTS.md (@AGENTS.md)
+├── CLAUDE.md              ← 3-line pointer to AGENTS.md (created only if Claude Code is used)
+├── GEMINI.md              ← 3-line pointer to AGENTS.md (created only if Gemini CLI / a GEMINI.md agent is used)
 ├── settings.md            ← user settings (see section 15)
 ├── command.md             ← commands the user can give the agent (see section 7)
 ├── .llm-wiki/             ← copy of the prompt version applied (see section 9.6)
@@ -14,12 +14,14 @@ my-wiki/
 │   └── skills/
 │       ├── ingest/SKILL.md
 │       ├── lint/SKILL.md
-│       └── update-wiki/SKILL.md
-├── .claude/               ← Claude Code's folder (see section 5.8)
+│       ├── update-wiki/SKILL.md
+│       └── setup-agent/SKILL.md
+├── .claude/               ← Claude Code's folder (created only if Claude Code is used; see section 5.8)
 │   └── skills/
 │       ├── ingest/SKILL.md       ← short stub pointing to .agents/skills/ingest/SKILL.md
 │       ├── lint/SKILL.md         ← short stub pointing to .agents/skills/lint/SKILL.md
-│       └── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
+│       ├── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
+│       └── setup-agent/SKILL.md  ← short stub pointing to .agents/skills/setup-agent/SKILL.md
 │
 ├── raw/                   ← inbox: everything arrives here
 │   ├── assets/            ← temporary: images downloaded by the agent
@@ -41,7 +43,7 @@ my-wiki/
 
 1. **Raw sources (`raw/`)** — the source of truth. Articles, PDFs, videos, images, audio, conversations, ideas. Immutable.
 2. **The wiki (`wiki/`)** — markdown pages written and maintained by the agent.
-3. **The schema (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `settings.md`, `templates/`, `.agents/skills/`)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
+3. **The schema (`AGENTS.md`, `settings.md`, `templates/`, `.agents/skills/`, and any active agent adapters)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
 
 ### 5.3 `raw/` — the inbox
 
@@ -154,9 +156,9 @@ wiki/football/
 
 ### 5.8 Agent folders: `.agents/` and `.claude/`
 
-- **`.agents/`** is the canonical skills folder read by Codex, Antigravity, Gemini CLI, Cursor, OpenCode, and other agents supporting Agent Skills:
-  - `skills/<name>/SKILL.md`: the single source of truth for every specialized procedure (`ingest`, `lint`, `update-wiki`, and any personal integration). Skill names always use **kebab-case**.
-- **`.claude/`** is Claude Code's folder:
+- **`.agents/`** is the universal canonical skills folder read by Codex, Antigravity, Gemini CLI, Cursor, OpenCode, and other agents supporting Agent Skills:
+  - `skills/<name>/SKILL.md`: the single source of truth for every specialized procedure (`ingest`, `lint`, `update-wiki`, `setup-agent`, and any personal integration). Skill names always use **kebab-case**.
+- **`.claude/`** (and any other agent-specific folder or pointer file) is **created only when that agent is selected** in `settings.md` (`Agents`), managed by the `setup-agent` skill (section 7):
   - `skills/<name>/SKILL.md`: a **short stub** for Claude Code — only YAML frontmatter (`name`, `description`) plus a 1-line instruction (`Read and follow .agents/skills/<name>/SKILL.md.`). No symbolic link and no duplicated full copy to keep in sync.
   - `rules/`: strictly for **Claude Code path-scoped rules** (with YAML `paths:` frontmatter). Files without `paths:` are auto-loaded on every Claude Code turn in addition to `CLAUDE.md`/`AGENTS.md`, so `.claude/rules/` must **never** duplicate or host rules already referenced from `AGENTS.md`. A rule meant for every agent lives in `AGENTS.md`.
   - `hooks/`: automatic checks run by Claude Code at certain moments (e.g. after a file is edited). A script placed there does nothing until it is activated in Claude Code's settings; nothing is activated without the user's validation.
@@ -167,7 +169,7 @@ wiki/football/
 
 When the user wants the agent to use a personal tool on its own (a task manager, a calendar, an e-mail tool; e.g. "remind me…" creates a task in their task manager), the agent proposes the integration and, after validation, sets it up in **three places only**:
 
-1. creates the skill describing how to use the tool in `.agents/skills/<name>/SKILL.md` with a short stub in `.claude/skills/<name>/SKILL.md` (section 7);
+1. creates the skill describing how to use the tool in `.agents/skills/<name>/SKILL.md`, plus a matching short stub in `.claude/skills/<name>/SKILL.md` (or any other active agent's skill adapter) only if that agent is configured in `settings.md` (section 7);
 2. adds a **single trigger line** in `AGENTS.md` saying when to use it (the user's phrasings, even when the skill is not named → which skill to read); never put it in `.claude/rules/`;
 3. adds the command to `command.md`, so the user knows they can ask for it;
 4. commits it as `schema:` (section 14).

@@ -4,7 +4,7 @@ A pattern for building a personal knowledge base — a second brain — with an 
 
 Version: 0.16.0 · Source: https://github.com/zaib-khan/llm-wiki
 
-This is a source file. Give it to your LLM agent (Claude Code, Codex, OpenCode, Cursor, or any other). The agent will read it, ask you a few short questions, and build your wiki with you: the folder structure, the templates, the canonical schema file (`AGENTS.md`, with short pointers in `CLAUDE.md` and `GEMINI.md`), and the on-demand skills that will guide every future session. The rules below are defaults: precise enough to be applied as-is, and every one of them can be changed to fit you.
+This is a source file. Give it to your LLM agent (Claude Code, Codex, OpenCode, Cursor, or any other). The agent will read it, ask you a few short questions, and build your wiki with you: the folder structure, the templates, the canonical schema file (`AGENTS.md`, plus thin pointers/adapters only for the AI agents you use), and the on-demand skills that will guide every future session. The rules below are defaults: precise enough to be applied as-is, and every one of them can be changed to fit you.
 
 ---
 
@@ -42,7 +42,7 @@ The agent must follow these principles at all times:
 4. **The structure is defined, not improvised.** The agent files content according to the rules of this document, not according to its own taste. The user must always be able to find their way.
 5. **The agent proposes, the user validates** for every structural or sensitive decision: new domains and subdomains, new contact pages, schema changes, keeping a query answer, web searches, and commits and pushes when the commit mode is `propose` (section 14).
 6. **`user.md` is the center of everything.** Every page is connected to it, directly or indirectly.
-7. **Language.** The wiki content, `command.md`, and the templates' content are written in the user's preferred language. The schema files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `settings.md`) and the wiki's skills are written in English. System files and folders keep English names, except the type subfolders, named in the wiki's language (section 5.5).
+7. **Language.** The wiki content, `command.md`, and the templates' content are written in the user's preferred language. The schema files (`AGENTS.md`, `settings.md`, any agent adapter files such as `CLAUDE.md` or `GEMINI.md`) and the wiki's skills are written in English. System files and folders keep English names, except the type subfolders, named in the wiki's language (section 5.5).
 8. **Transparency.** The agent always reports what it created, changed, or deleted.
 
 ---
