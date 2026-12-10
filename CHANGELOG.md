@@ -18,6 +18,7 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - Git hygiene and `raw/` binary media policy (sections 8, 9.4, 13, 14, 15, 16): default `.gitignore` now also ignores `.DS_Store`, `Thumbs.db`, `.obsidian/plugins/`, and `.claudian/` while keeping core Obsidian config tracked. At first launch (when git is used), the agent asks how to handle binary media in `raw/`: `text-only` (binaries gitignored, `.md` tracked, with external-backup reminder), `git-lfs`, or `all` (with a lint warning if `raw/` grows large).
 - Lighter commit messages (sections 14, 16): small commits use the `<type>: <short title>` line only (optional 1-line body if needed); large commits (`ingest`, `lint`, `schema`, `update`, `archive`) use a concise 2–4 line body without listing files or `raw/processed/` paths; the `Keywords:` line is removed (`git log -- <path>` and `git log -i --grep` cover history search).
 - Structural consistency and lint fixes (sections 6, 9.4, 11.1, 11.2, 16): all system tags stay in English (`archived`, `howto/<status>`, mirrored domain field tags) so Obsidian Bases filters never split across languages; `wiki/index.md`, `wiki/open-questions.md`, and `<name>-open-questions.md` are explicitly system files with no YAML frontmatter; the lint now checks exact case-sensitive consistency of domain folders, list/open-questions files, and wikilinks (for macOS/Windows), and detects recent lint/ingest commits with case-insensitive `git log -i --grep '^lint'` and `git log -i --grep '^ingest'`.
+- Rich sources vs micro-notes (sections 5.5, 6, 7, 9.2, 9.4, 16): rich sources (articles, PDFs, e-mails, videos, audio, documents, developed notes) still get a dedicated `type: source` page and `<domain>-sources.md` entry; short micro-notes (a few lines: single fact, quick update, brief thought) skip the intermediate `source` page while still moving to `raw/processed/<domain>/` and being cited directly in the updated pages' `sources:` frontmatter.
 
 ### Migration from 0.16.0
 - Commit pending changes first (the update's safety commit, step 4 of section 9.6).
@@ -31,6 +32,7 @@ Versions follow `MAJOR.MINOR.PATCH`:
 - Append missing entries (`.DS_Store`, `Thumbs.db`, `.obsidian/plugins/`, `.claudian/`) to `.gitignore` when git is used; if plugin binaries are already tracked, ask the user before untracking them (`git rm --cached`).
 - When git is used, ask the `Raw media in git` question once (`text-only`, `git-lfs`, or `all`) and record it in `settings.md` (applies to future files unless the user explicitly asks to untrack or migrate existing binaries).
 - Remove any accidental YAML frontmatter from `wiki/index.md`, `wiki/open-questions.md`, and `<name>-open-questions.md`; normalize any localized system tag duplicates (e.g. `archivé` → `archived`) during migration or at the next lint.
+- Rich sources vs micro-notes: no migration needed for existing `source` pages; the distinction applies to newly ingested sources.
 
 ## [0.16.0] - 2026-11-24
 

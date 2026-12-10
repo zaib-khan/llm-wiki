@@ -27,7 +27,7 @@
 - pages not updated for a long time (`user.md`, contact pages…), ignoring `archived` pages;
 - every page is connected to `user.md`, directly or indirectly;
 - every contact and company page links to its list (`<domain>-contacts.md`, `<domain>-companies.md`), and every list includes all pages of its folder;
-- every `sources/` folder has its `<domain>-sources.md` list, which contains every source page of the folder and nothing else, and is linked from its domain page;
+- every `sources/` folder has its `<domain>-sources.md` list, which contains every `source` page of the folder and nothing else, and is linked from its domain page (micro-notes in `raw/processed/` do not need a `source` page or list entry);
 - every contact page meets the contact rules (a name and a way to reach them, or marked as family);
 - how-tos: `outdated` ones (may propose archiving them), `writing` ones not updated for a long time (suggest resuming them), `draft` ones never tested; `status` and its `howto/<status>` tag always match;
 - pages of a domain with domain-specific fields (section 6) have those fields, with allowed values, and their mirrored tags match;

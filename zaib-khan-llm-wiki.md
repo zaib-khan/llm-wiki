@@ -200,7 +200,7 @@ wiki/football/
 
 **Source lists:**
 
-- Each `sources/` folder (of a domain, subdomain, or project) contains `<domain>-sources.md` (type `source-list`), created with the folder; `<domain>` is the name of that domain, subdomain, or project folder, as for `<domain>-contacts.md`. It lists every source page of the folder as `[[link]] — one-line summary`, most recent first (date of the raw file named in the page's `sources:` field, otherwise its `created` date).
+- Each `sources/` folder (of a domain, subdomain, or project) contains `<domain>-sources.md` (type `source-list`), created with the folder; `<domain>` is the name of that domain, subdomain, or project folder, as for `<domain>-contacts.md`. It lists every `source` page of the folder as `[[link]] — one-line summary`, most recent first (date of the raw file named in the page's `sources:` field, otherwise its `created` date). Only rich sources get a `source` page; short micro-notes stay in `raw/processed/` and are cited directly in the updated wiki pages (section 9.2).
 - The domain page links only to this list, never to the source pages themselves (section 6). Unlike contact and company pages, a source page does not need to link back to its list: it already links its domain.
 - **Upkeep:** when a source page is created, renamed, moved, or deleted, the agent updates the list of its folder; it updates the domain page only when the list has just been created.
 
@@ -266,7 +266,7 @@ The `templates/` folder holds one template per page type, named `template-<type>
 | `entity` | Any other entity: place, object, tool, organization that is not a company |
 | `knowledge` | What the user knows or has learned: an idea, topic, method, explanation — including the user's own ideas |
 | `howto` | How to do something, step by step (a procedure, a runbook, a checklist). `knowledge` is for understanding, `howto` is for doing |
-| `source` | Summary of one raw source |
+| `source` | Summary of one rich raw source (short micro-notes stay in `raw/processed/` and are cited directly without a `source` page) |
 | `source-list` | The list page of a `sources/` folder, linking all its source pages, most recent first |
 | `synthesis` | Comparison, analysis, overview, or a kept answer to a question |
 
@@ -375,7 +375,7 @@ At the root of the wiki, `command.md` lists **every command the user can give th
 
 | Command | What it does |
 |---|---|
-| `ingest` / `processRaw` / `/ingest` | Processes every file waiting in `raw/`: reads it, renames it, writes a source page, creates or updates related pages, flags contradictions, updates the source lists and the domain pages, moves the file to `raw/processed/`, then reports and asks the pending questions at the end, in the question style (section 9.2). |
+| `ingest` / `processRaw` / `/ingest` | Processes every file waiting in `raw/`: reads it, renames it, writes a source page for rich sources (or integrates short micro-notes directly), creates or updates related pages, flags contradictions, updates the source lists and the domain pages, moves the file to `raw/processed/`, then reports and asks the pending questions at the end, in the question style (section 9.2). |
 | `lint` / `/lint` | Runs a health check of the wiki: fixes mechanical issues, asks about content issues, and brings questions, sources to look for, and 💡 insights (section 9.4). |
 | Tell an idea | Just tell the agent a thought or an idea: it saves it as a raw source and asks whether to integrate it now or at the next ingest (section 9.1). |
 | Ask a question | Ask anything: the agent answers from the wiki with citations and 💡 reminders, and offers to keep valuable answers or to search the web if the wiki is not enough (section 9.3). |
@@ -433,7 +433,7 @@ Capturing an idea must cost the user almost nothing: no forms, no required struc
 
 **Rhythm:** the agent processes all sources in `raw/` **autonomously**. It only needs the user for things that require their judgment (contradictions, new domains or subdomains, new contact pages, classification doubts). It **does not stop**: it sets these points aside and asks **all its questions at the end**, according to the question style (section 15).
 
-**Safe progress:** before writing, list the files waiting directly in `raw/` and check whether any already has a source page or a copy in `raw/processed/` (including after an interrupted ingest). Process one source at a time. A source is complete only when its raw file, source page, related pages, links, and domain page agree. Only then move the raw file. If processing stops midway, the next ingest reconciles those existing files and finishes the source instead of creating a second source page or duplicating facts. Report any incomplete source that cannot be reconciled; never silently discard it.
+**Safe progress:** before writing, list the files waiting directly in `raw/` and check whether any already has a source page or a copy in `raw/processed/` (including after an interrupted ingest). Process one source at a time. A rich source is complete only when its raw file, source page, related pages, links, and domain/list pages agree; a micro-note (step 5) is complete without a source page once its raw file is moved and cited in the updated wiki pages. Only then move the raw file. If processing stops midway, the next ingest reconciles those existing files and finishes the source instead of creating a second source page or duplicating facts. Report any incomplete source that cannot be reconciled; never silently discard it.
 
 When a decision is needed before a source can be filed or a page can be created, leave that source pending in `raw/` and ask at the end. Continue with independent sources. A text extraction beside a PDF, image, audio, or video is part of the same source, not a second item to ingest.
 
@@ -450,14 +450,16 @@ When a decision is needed before a source can be filed or a page can be created,
 2. If the user gave a URL: fetches the content (article text, video transcript) and saves it as a raw source. For web pages, uses [Defuddle](https://github.com/kepano/defuddle) first: `npx -y defuddle parse <url> --md` gives the clean article in markdown (no menus, ads, or clutter); `--json` also gives the title, author, and publication date for the source page's metadata. If Defuddle fails (or Node/npx is unavailable), falls back to a plain fetch. Useful images (diagrams, charts) are downloaded to `raw/assets/`. If the content cannot be fetched, keeps the link with a note "content not retrieved".
 3. Renames it to `YYYY-MM-DD-short-title.ext`.
 4. Determines its main domain (and related domains), applying the domain's filing rule from `settings.md` when there is one (section 5.4); if filing is ambiguous and no rule exists, proposes one in the end-of-ingest questions.
-5. Writes a `source` page.
+5. **Rich source vs micro-note:**
+   - **Rich source** (web article, PDF, e-mail, video, audio, external document, informative image, or developed personal note where a structured summary adds value): writes a `source` page in `sources/`.
+   - **Micro-note** (short capture of a few lines — a single fact, status or contact update, brief thought where a summary would only repeat the raw note): skips the `source` page and `<domain>-sources.md` entry; the raw file still moves to `raw/processed/<main domain>/` (indexed by `qmd`) and is cited directly in the `sources:` frontmatter field of every created or updated wiki page.
 6. Creates or updates the related entity, knowledge, how-to, and synthesis pages. A single source may touch 10–15 pages.
    - The agent **creates pages freely** inside existing domains.
    - **Exceptions requiring validation:** a new **contact** page (only if the contact rules of section 5.5 are met), a new domain, a new subdomain. Company pages are created freely.
 7. Updates `user.md` freely when it learns something about the user — and **reports to the user exactly what was added, changed, or removed**.
 8. Flags contradictions (section 10) and records the evolution of the user's ideas.
 9. Adds all links (wikilinks) both ways where relevant.
-10. Updates the domain page of each page created, renamed, moved, or deleted (or whose summary changed), and only that one; for a source page, it updates the `<domain>-sources.md` list of its folder instead, and the domain page only when that list is new (section 5.5); a new subdomain or project is added to its parent's page. `index.md` changes only when a main domain is created, renamed, or archived, or when its summary changes (section 11.1).
+10. Updates the domain page of each page created, renamed, moved, or deleted (or whose summary changed), and only that one; for a `source` page (rich sources only), updates the `<domain>-sources.md` list of its folder instead, and the domain page only when that list is new (section 5.5); a new subdomain or project is added to its parent's page. `index.md` changes only when a main domain is created, renamed, or archived, or when its summary changes (section 11.1).
 11. Moves the source (and its assets) to `raw/processed/<main domain>/`.
 
 **After all sources, the agent re-indexes search and presents a report:**
@@ -514,7 +516,7 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 - pages not updated for a long time (`user.md`, contact pages…), ignoring `archived` pages;
 - every page is connected to `user.md`, directly or indirectly;
 - every contact and company page links to its list (`<domain>-contacts.md`, `<domain>-companies.md`), and every list includes all pages of its folder;
-- every `sources/` folder has its `<domain>-sources.md` list, which contains every source page of the folder and nothing else, and is linked from its domain page;
+- every `sources/` folder has its `<domain>-sources.md` list, which contains every `source` page of the folder and nothing else, and is linked from its domain page (micro-notes in `raw/processed/` do not need a `source` page or list entry);
 - every contact page meets the contact rules (a name and a way to reach them, or marked as family);
 - how-tos: `outdated` ones (may propose archiving them), `writing` ones not updated for a long time (suggest resuming them), `draft` ones never tested; `status` and its `howto/<status>` tag always match;
 - pages of a domain with domain-specific fields (section 6) have those fields, with allowed values, and their mirrored tags match;
@@ -835,6 +837,7 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | Captured idea | Agent asks: integrate now or at next ingest |
 | New contact page | Requires validation; needs a name and a way to reach them (family: a name is enough) |
 | List pages | `<domain>-contacts.md`, `<domain>-companies.md` and `<domain>-sources.md` (in `sources/`, most recent first) |
+| Source pages | Rich sources get a `source` page; short micro-notes stay in `raw/processed/` and are cited directly in updated pages |
 | New company page | Created freely |
 | How-to pages | Created freely; only "Goal" required; `status` + `howto/<status>` tag |
 | Outdated pages | Tag `archived` after validation, kept in place, ignored by staleness checks |

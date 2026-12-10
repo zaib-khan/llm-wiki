@@ -126,7 +126,7 @@ wiki/football/
 
 **Source lists:**
 
-- Each `sources/` folder (of a domain, subdomain, or project) contains `<domain>-sources.md` (type `source-list`), created with the folder; `<domain>` is the name of that domain, subdomain, or project folder, as for `<domain>-contacts.md`. It lists every source page of the folder as `[[link]] — one-line summary`, most recent first (date of the raw file named in the page's `sources:` field, otherwise its `created` date).
+- Each `sources/` folder (of a domain, subdomain, or project) contains `<domain>-sources.md` (type `source-list`), created with the folder; `<domain>` is the name of that domain, subdomain, or project folder, as for `<domain>-contacts.md`. It lists every `source` page of the folder as `[[link]] — one-line summary`, most recent first (date of the raw file named in the page's `sources:` field, otherwise its `created` date). Only rich sources get a `source` page; short micro-notes stay in `raw/processed/` and are cited directly in the updated wiki pages (section 9.2).
 - The domain page links only to this list, never to the source pages themselves (section 6). Unlike contact and company pages, a source page does not need to link back to its list: it already links its domain.
 - **Upkeep:** when a source page is created, renamed, moved, or deleted, the agent updates the list of its folder; it updates the domain page only when the list has just been created.
 
@@ -192,7 +192,7 @@ The `templates/` folder holds one template per page type, named `template-<type>
 | `entity` | Any other entity: place, object, tool, organization that is not a company |
 | `knowledge` | What the user knows or has learned: an idea, topic, method, explanation — including the user's own ideas |
 | `howto` | How to do something, step by step (a procedure, a runbook, a checklist). `knowledge` is for understanding, `howto` is for doing |
-| `source` | Summary of one raw source |
+| `source` | Summary of one rich raw source (short micro-notes stay in `raw/processed/` and are cited directly without a `source` page) |
 | `source-list` | The list page of a `sources/` folder, linking all its source pages, most recent first |
 | `synthesis` | Comparison, analysis, overview, or a kept answer to a question |
 
