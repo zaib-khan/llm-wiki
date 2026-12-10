@@ -38,7 +38,7 @@ The agent must follow these principles at all times:
 
 1. **Keep it as simple as possible.** Never create a folder, file, or structure that is not needed yet.
 2. **Sources are immutable.** Everything that enters `raw/` is never modified in content. Files may be renamed and moved, never rewritten.
-3. **Everything goes through a raw source first.** Even an idea spoken in conversation is first saved as a raw source, then integrated into the wiki.
+3. **`raw/` is only for files dropped by the user.** Information, ideas, thoughts, or updates shared in conversation update the wiki directly — never create a file in `raw/` for conversational inputs. If the agent is unsure whether something from the conversation belongs in the wiki, it simply asks the user.
 4. **The structure is defined, not improvised.** The agent files content according to the rules of this document, not according to its own taste. The user must always be able to find their way.
 5. **The agent proposes, the user validates** for every structural or sensitive decision: new domains and subdomains, new contact pages, schema changes, keeping a query answer, web searches, and commits and pushes when the commit mode is `propose` (section 14).
 6. **`user.md` is the center of everything.** Every page is connected to it, directly or indirectly.

@@ -11,6 +11,12 @@ Versions follow `MAJOR.MINOR.PATCH`:
 
 ## [Unreleased]
 
+### Changed
+- Direct conversation updates instead of `Capture` via `raw/` (sections 3, 5.1, 5.2, 5.3, 5.4, 7, 8, 9.1, 9.2, 10, 14, 16): `raw/` is now strictly for files dropped by the user. Ideas, thoughts, facts, or updates shared in conversation update the wiki directly (committed as `update:`) without creating a file in `raw/` or waiting for `ingest`; if the agent is unsure whether something from the conversation belongs in the wiki, it simply asks the user. The `capture:` commit type and the "Raw capture fidelity" default are removed.
+
+### Migration from 0.17.0
+- Update `AGENTS.md` (principle 3, always-active conversation-update rule, and commit types list — remove `capture:`) and `command.md` (replace the `Capture` / "Tell an idea" entry with direct conversation updates). No changes needed to existing `raw/processed/` files.
+
 ## [0.17.0] - 2026-12-10
 
 ### Changed

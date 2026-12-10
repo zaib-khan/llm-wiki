@@ -23,7 +23,7 @@ my-wiki/
 │       ├── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
 │       └── setup-agent/SKILL.md  ← short stub pointing to .agents/skills/setup-agent/SKILL.md
 │
-├── raw/                   ← inbox: everything arrives here
+├── raw/                   ← inbox: files dropped by the user
 │   ├── assets/            ← temporary: images downloaded by the agent
 │   └── processed/         ← processed sources, mirroring the wiki structure
 │
@@ -41,13 +41,13 @@ my-wiki/
 
 ### 5.2 The three layers
 
-1. **Raw sources (`raw/`)** — the source of truth. Articles, PDFs, videos, images, audio, conversations, ideas. Immutable.
+1. **Raw sources (`raw/`)** — files dropped by the user (articles, PDFs, videos, images, audio, notes). Immutable.
 2. **The wiki (`wiki/`)** — markdown pages written and maintained by the agent.
 3. **The schema (`AGENTS.md`, `settings.md`, `templates/`, `.agents/skills/`, and any active agent adapters)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
 
 ### 5.3 `raw/` — the inbox
 
-- Everything is dropped flat into `raw/`, all domains and formats mixed.
+- `raw/` is strictly for files the user drops there themselves (flat, all domains and formats mixed) — never for ideas or facts shared in conversation (section 9.1).
 - After processing, each source is **moved** to `raw/processed/`, into a folder structure that **mirrors the wiki**. Example: a source about the user's father (wiki page `wiki/family/entities/dad.md`) goes to `raw/processed/family/`.
 - A source that concerns several domains is filed under its **main domain**. Pages in other domains link to it.
 - `raw/assets/` is a temporary area for images downloaded by the agent from the web. When the related article is processed, its images follow it into `raw/processed/<domain>/`.
@@ -65,7 +65,7 @@ my-wiki/
   - **file names are unique across the whole wiki** (wikilinks resolve by file name — two `marc.md` files would make `[[marc]]` ambiguous; use `marc-dupont.md` and `marc-cousin.md`);
   - **a subdomain is created only when it is justified** (enough pages on the subject, or at the user's request).
 - **Creating a domain or subdomain:** the agent may propose one (e.g. "I have 8 pages about your team — shall I create `work/team/`?"). Nothing is created without the user's validation.
-- **Filing rules:** when a domain has subdomains (or projects) and it is unclear where a kind of content belongs, the agent proposes a short filing rule for that domain (e.g. "anything about the company as a whole → `work/company/`; anything about client X → `work/client-x/`; work outside the company → directly in `work/`"). Once validated, it is recorded in `settings.md` (one "Filing rule (<domain>)" row per domain) and applied at every ingest and capture without asking again. Changing it follows section 15 (committed as `schema:`, section 14).
+- **Filing rules:** when a domain has subdomains (or projects) and it is unclear where a kind of content belongs, the agent proposes a short filing rule for that domain (e.g. "anything about the company as a whole → `work/company/`; anything about client X → `work/client-x/`; work outside the company → directly in `work/`"). Once validated, it is recorded in `settings.md` (one "Filing rule (<domain>)" row per domain) and applied at every ingest and conversation update without asking again. Changing it follows section 15 (committed as `schema:`, section 14).
 - **Optional pattern — "to try" and "tried" domains** (a suggestion, not a rule): when the user collects many things to try (tools, recipes, places, books…), the agent may suggest two domains: one where items arrive with the status "to try", and one for items tried and kept. After trying, an item is either **kept** (moved to the "tried" domain) or **dropped** (it stays in the "to try" domain with the reason). Example: `ai-tools/` (to try) → `tools/` (tried and useful). Like any domain, both are created only after the user's validation.
 
 ### 5.5 Type subfolders

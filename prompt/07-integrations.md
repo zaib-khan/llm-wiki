@@ -124,17 +124,17 @@ The wiki is designed to be read in **Obsidian**.
 
 - Git is **optional**, chosen by the user at first launch. If the user does not use git, the agent never runs any git command and never proposes or makes commits or pushes; everything below applies only when git is used. The user can turn git on later by asking the agent.
 - With git, the wiki is a git repository: history, branches, and collaboration for free.
-- **Commit mode** (`settings.md`, asked at first launch, section 8): at the end of each operation (ingest, lint, capture, query with a kept answer, schema change…), the agent commits according to this setting:
+- **Commit mode** (`settings.md`, asked at first launch, section 8): at the end of each operation (ingest, lint, conversation update, query with a kept answer, schema change…), the agent commits according to this setting:
   - `propose` (default): the agent proposes the commit; the user validates.
   - `automatic`: the agent commits without asking and reports the commit hash.
 - **Never leave uncommitted changes:** every task that changes files ends with a commit (proposed or made, according to the commit mode) before the final report. This applies to small edits, to sub-agents' work, and to any conversation, whatever the agent (Claude Code, Codex…). Uncommitted changes make the `git diff` read at the start of every operation (section 4) grow, which slows every agent down. A plain question changes no file and creates no commit.
 - **Binary media in `raw/`** (`settings.md`, "Raw media in git", asked at first launch when git is used, section 8): choose one of three policies (core principle 2 — immutable raw files — stays intact in all three):
-  - `text-only`: binary media in `raw/` (`*.jpg`, `*.jpeg`, `*.png`, `*.webp`, `*.heic`, `*.gif`, `*.pdf`, `*.mp3`, `*.m4a`, `*.wav`, `*.mp4`, `*.mov`, `*.eml`, etc.) are added to `.gitignore`, while all `.md` files (captured ideas, web extractions, transcripts) remain tracked in git. Remind the user clearly that original binary files are **not** backed up by git and should be covered by an external backup (Time Machine, cloud, NAS).
+  - `text-only`: binary media in `raw/` (`*.jpg`, `*.jpeg`, `*.png`, `*.webp`, `*.heic`, `*.gif`, `*.pdf`, `*.mp3`, `*.m4a`, `*.wav`, `*.mp4`, `*.mov`, `*.eml`, etc.) are added to `.gitignore`, while all `.md` files (notes, web extractions, transcripts) remain tracked in git. Remind the user clearly that original binary files are **not** backed up by git and should be covered by an external backup (Time Machine, cloud, NAS).
   - `git-lfs`: configure Git LFS for binary media extensions in `raw/` (requires `git-lfs`; note hosting quotas such as GitHub's free tier).
   - `all`: track everything in git; the lint warns when `raw/` exceeds ~100 MB or contains binary files larger than 10 MB and reminds the user of the other options.
 - **Commit messages are the history of the wiki** (there is no log file). They are written in the wiki's language, except the type:
-  - **First line:** `<type>: <short title>`. Types: `ingest`, `query` (a kept answer), `lint`, `capture`, `schema`, `domain`, `archive`, `user`, `manual`, `init`, `update`.
-  - **Small commits** (`capture`, minor edit, `domain`, `user`): title only (add one body line only if the "why" is not obvious).
+  - **First line:** `<type>: <short title>`. Types: `ingest`, `query` (a kept answer), `lint`, `schema`, `domain`, `archive`, `user`, `manual`, `init`, `update`.
+  - **Small commits** (small `update`, minor edit, `domain`, `user`): title only (add one body line only if the "why" is not obvious).
   - **Large commits** (`ingest`, `lint`, `schema`, `update`, `archive`): concise body of **2–4 lines** stating key decisions, open questions, and what is not done or not verified. Do not list modified files or `raw/processed/` paths (git already tracks them). Nothing sensitive beyond what is needed: a commit is permanent.
   - **Reading the history:** `git log` (with `-- <path>` for a page or folder, or `-i --grep` on a type or term, e.g. `git log -i --grep '^ingest'`). **Undoing:** `git revert`, or restoring the files from an earlier commit.
 - **Push frequency** (`settings.md`, a number N, default 5; 1 = push after every commit): the agent pushes once N commits are not yet pushed. In `propose` mode the push is proposed; in `automatic` mode it is done and reported.

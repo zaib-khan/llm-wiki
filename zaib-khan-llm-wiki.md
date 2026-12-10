@@ -38,7 +38,7 @@ The agent must follow these principles at all times:
 
 1. **Keep it as simple as possible.** Never create a folder, file, or structure that is not needed yet.
 2. **Sources are immutable.** Everything that enters `raw/` is never modified in content. Files may be renamed and moved, never rewritten.
-3. **Everything goes through a raw source first.** Even an idea spoken in conversation is first saved as a raw source, then integrated into the wiki.
+3. **`raw/` is only for files dropped by the user.** Information, ideas, thoughts, or updates shared in conversation update the wiki directly — never create a file in `raw/` for conversational inputs. If the agent is unsure whether something from the conversation belongs in the wiki, it simply asks the user.
 4. **The structure is defined, not improvised.** The agent files content according to the rules of this document, not according to its own taste. The user must always be able to find their way.
 5. **The agent proposes, the user validates** for every structural or sensitive decision: new domains and subdomains, new contact pages, schema changes, keeping a query answer, web searches, and commits and pushes when the commit mode is `propose` (section 14).
 6. **`user.md` is the center of everything.** Every page is connected to it, directly or indirectly.
@@ -97,7 +97,7 @@ my-wiki/
 │       ├── update-wiki/SKILL.md  ← short stub pointing to .agents/skills/update-wiki/SKILL.md
 │       └── setup-agent/SKILL.md  ← short stub pointing to .agents/skills/setup-agent/SKILL.md
 │
-├── raw/                   ← inbox: everything arrives here
+├── raw/                   ← inbox: files dropped by the user
 │   ├── assets/            ← temporary: images downloaded by the agent
 │   └── processed/         ← processed sources, mirroring the wiki structure
 │
@@ -115,13 +115,13 @@ my-wiki/
 
 ### 5.2 The three layers
 
-1. **Raw sources (`raw/`)** — the source of truth. Articles, PDFs, videos, images, audio, conversations, ideas. Immutable.
+1. **Raw sources (`raw/`)** — files dropped by the user (articles, PDFs, videos, images, audio, notes). Immutable.
 2. **The wiki (`wiki/`)** — markdown pages written and maintained by the agent.
 3. **The schema (`AGENTS.md`, `settings.md`, `templates/`, `.agents/skills/`, and any active agent adapters)** — the rules, conventions, on-demand procedures, and settings that make the agent a disciplined librarian.
 
 ### 5.3 `raw/` — the inbox
 
-- Everything is dropped flat into `raw/`, all domains and formats mixed.
+- `raw/` is strictly for files the user drops there themselves (flat, all domains and formats mixed) — never for ideas or facts shared in conversation (section 9.1).
 - After processing, each source is **moved** to `raw/processed/`, into a folder structure that **mirrors the wiki**. Example: a source about the user's father (wiki page `wiki/family/entities/dad.md`) goes to `raw/processed/family/`.
 - A source that concerns several domains is filed under its **main domain**. Pages in other domains link to it.
 - `raw/assets/` is a temporary area for images downloaded by the agent from the web. When the related article is processed, its images follow it into `raw/processed/<domain>/`.
@@ -139,7 +139,7 @@ my-wiki/
   - **file names are unique across the whole wiki** (wikilinks resolve by file name — two `marc.md` files would make `[[marc]]` ambiguous; use `marc-dupont.md` and `marc-cousin.md`);
   - **a subdomain is created only when it is justified** (enough pages on the subject, or at the user's request).
 - **Creating a domain or subdomain:** the agent may propose one (e.g. "I have 8 pages about your team — shall I create `work/team/`?"). Nothing is created without the user's validation.
-- **Filing rules:** when a domain has subdomains (or projects) and it is unclear where a kind of content belongs, the agent proposes a short filing rule for that domain (e.g. "anything about the company as a whole → `work/company/`; anything about client X → `work/client-x/`; work outside the company → directly in `work/`"). Once validated, it is recorded in `settings.md` (one "Filing rule (<domain>)" row per domain) and applied at every ingest and capture without asking again. Changing it follows section 15 (committed as `schema:`, section 14).
+- **Filing rules:** when a domain has subdomains (or projects) and it is unclear where a kind of content belongs, the agent proposes a short filing rule for that domain (e.g. "anything about the company as a whole → `work/company/`; anything about client X → `work/client-x/`; work outside the company → directly in `work/`"). Once validated, it is recorded in `settings.md` (one "Filing rule (<domain>)" row per domain) and applied at every ingest and conversation update without asking again. Changing it follows section 15 (committed as `schema:`, section 14).
 - **Optional pattern — "to try" and "tried" domains** (a suggestion, not a rule): when the user collects many things to try (tools, recipes, places, books…), the agent may suggest two domains: one where items arrive with the status "to try", and one for items tried and kept. After trying, an item is either **kept** (moved to the "tried" domain) or **dropped** (it stays in the "to try" domain with the reason). Example: `ai-tools/` (to try) → `tools/` (tried and useful). Like any domain, both are created only after the user's validation.
 
 ### 5.5 Type subfolders
@@ -360,7 +360,7 @@ A domain page never lists the pages of its subdomains or projects: each level li
 - **`AGENTS.md` and `.agents/skills/` are always the universal canonical base.**
 - **Per-agent adapters are created only for the AI agents the user actually uses** (recorded in `settings.md`, `Agents`), via the **`setup-agent`** skill. For example, when Claude Code is used, `CLAUDE.md` is a 3-line pointer (`@AGENTS.md` + fallback line `Read and follow AGENTS.md for all wiki rules and conventions.`) and `.claude/skills/<name>/SKILL.md` holds short stubs; when Gemini CLI (or another `GEMINI.md` agent) is used, `GEMINI.md` is the same 3-line pointer; Codex, Antigravity, Cursor, and OpenCode read `AGENTS.md` and `.agents/skills/` natively and need no extra adapter. Tools that expand `@AGENTS.md` load the schema once; tools that do not still know where to read. There is only one file to maintain, with zero drift and no double loading.
 - **Size budget (progressive disclosure):** keep `AGENTS.md` **under 8–10 KB (~120–150 lines)** so it never bloats everyday context or gets truncated by agents (which would silently cut Obsidian, Search, and Git rules).
-  - **What stays in `AGENTS.md` (always loaded):** core principles and invariants, compact folder tree, always-active rules (`capture`, `query`, manual-edit handling, Search/qmd, Obsidian, Git, and a 2–3 line `close-project` summary), short pointers to `templates/` and `settings.md`, a compact table pointing to on-demand skills (`ingest`, `lint`, `update-wiki`, `setup-agent`, plus personal integrations), and active customizations only.
+  - **What stays in `AGENTS.md` (always loaded):** core principles and invariants, compact folder tree, always-active rules (conversation updates, `query`, manual-edit handling, Search/qmd, Obsidian, Git, and a 2–3 line `close-project` summary), short pointers to `templates/` and `settings.md`, a compact table pointing to on-demand skills (`ingest`, `lint`, `update-wiki`, `setup-agent`, plus personal integrations), and active customizations only.
   - **What stays out of `AGENTS.md`:** heavy occasional procedures (`ingest`, `lint`, `update-wiki`, `setup-agent`) — which live in full inside `.agents/skills/<name>/SKILL.md` and are loaded only when invoked; prose copies of template sections or frontmatter (`templates/` is the single source of truth); inactive optional procedures (such as the interaction-needs research workflow when no need is declared); and repeated rules (state each invariant once).
 - **Skills (kebab-case):** every wiki skill uses **kebab-case** (`ingest`, `lint`, `update-wiki`, `setup-agent`, and any personal skill). The full procedure lives once in `.agents/skills/<name>/SKILL.md`; when Claude Code is active, `.claude/skills/<name>/SKILL.md` is a short stub (YAML frontmatter `name` and `description` + 1-line instruction to read and follow `.agents/skills/<name>/SKILL.md`). No symbolic links.
 - **Adapting to your AI agents (`setup-agent` skill):**
@@ -371,7 +371,7 @@ A domain page never lists the pages of its subdomains or projects: each level li
 - `AGENTS.md` references `settings.md`, `templates/`, and `.agents/skills/` as code, never as links (see section 13).
 - **The schema evolves with the user.** When the agent sees that a new convention would help, it proposes the change; the user validates before anything is written.
 - Every schema change is committed as `schema:` (section 14).
-- **Interaction guidelines.** When the user mentions a difficulty that should change how the agent talks to them (dyslexia, ADHD, or similar; asked at first launch, section 8, or said at any time), the agent says it will research how best to interact with it, then does a thorough web search (the user's answer counts as permission for this search; otherwise the normal web-search rule applies). The sources are saved in `raw/` and integrated as a `knowledge` page (principle 3), so the guidance is traceable. From that research, the agent writes short, concrete **interaction guidelines** into `AGENTS.md`, applied in every session to everything it says to the user. If the user has no declared interaction need, this workflow is **not** copied into `AGENTS.md`. Examples — dyslexia: short sentences, lists, key words in bold, no walls of text, one question at a time, understand messages despite spelling mistakes and never point them out; ADHD: lead with the essential, one action at a time, a clear next step.
+- **Interaction guidelines.** When the user mentions a difficulty that should change how the agent talks to them (dyslexia, ADHD, or similar; asked at first launch, section 8, or said at any time), the agent says it will research how best to interact with it, then does a thorough web search (the user's answer counts as permission for this search; otherwise the normal web-search rule applies). The sources are saved in `raw/` and integrated as a `knowledge` page, so the guidance is traceable. From that research, the agent writes short, concrete **interaction guidelines** into `AGENTS.md`, applied in every session to everything it says to the user. If the user has no declared interaction need, this workflow is **not** copied into `AGENTS.md`. Examples — dyslexia: short sentences, lists, key words in bold, no walls of text, one question at a time, understand messages despite spelling mistakes and never point them out; ADHD: lead with the essential, one action at a time, a clear next step.
   - **Scope:** interaction with the user only (conversation, questions, reports). Wiki pages are **not** simplified: they keep all the information, and the agent reformulates it for the user when answering.
   - **Privacy:** `AGENTS.md` contains only how to interact, nothing medical. The difficulty itself is recorded in `user.md` (Health & wellbeing) only if the user agrees: it is sensitive data.
   - **Evolution:** the user can change the guidelines at any time (section 15, committed as `schema:`); the lint occasionally asks whether they still help.
@@ -384,7 +384,7 @@ At the root of the wiki, `command.md` lists **every command the user can give th
 |---|---|
 | `ingest` / `processRaw` / `/ingest` | Processes every file waiting in `raw/`: reads it, renames it, writes a source page for rich sources (or integrates short micro-notes directly), creates or updates related pages, flags contradictions, updates the source lists and the domain pages, moves the file to `raw/processed/`, then reports and asks the pending questions at the end, in the question style (section 9.2). |
 | `lint` / `/lint` | Runs a health check of the wiki: fixes mechanical issues, asks about content issues, and brings questions, sources to look for, and 💡 insights (section 9.4). |
-| Tell an idea | Just tell the agent a thought or an idea: it saves it as a raw source and asks whether to integrate it now or at the next ingest (section 9.1). |
+| Share an idea or fact | Just tell the agent an idea, thought, or update in conversation: it updates the wiki directly (or asks first if unsure whether it belongs in the wiki) without going through `raw/` (section 9.1). |
 | Ask a question | Ask anything: the agent answers from the wiki with citations and 💡 reminders, and offers to keep valuable answers or to search the web if the wiki is not enough (section 9.3). |
 | `open questions` | Shows the open questions (general ones and those of each domain or project, section 11.2), in the question style, so the user can answer them. The user can also ask for the questions of one domain only. |
 | `new contact` | Creates a contact page after validation, in the right domain's `contacts/`, and adds it to the list `<domain>-contacts.md` (section 5.5). |
@@ -415,7 +415,7 @@ When the agent receives this document for the first time, it performs these step
    6. **Question style:** "Do you prefer my questions one at a time, or all together in a list?" The answer is recorded in `settings.md` (section 15); if the user does not know, `one by one`.
    7. **Interaction needs (optional):** "Do you have a difficulty that should change how I talk or write to you — for example dyslexia, ADHD, or anything similar? You can skip this question." If the answer is yes, the agent follows the interaction needs rule (section 7). The user may also mention such a need later, at any time.
 
-   That is all. Everything else (who the user is, other domains, settings) will come with time, through captures, ingests, and the agent's questions. Open questions that arise from the interview (e.g. the user's job, a short self-presentation) are added to the open questions (section 11.2). The defaults (section 16) apply until the user changes them.
+   That is all. Everything else (who the user is, other domains, settings) will come with time, through conversations, ingests, and the agent's questions. Open questions that arise from the interview (e.g. the user's job, a short self-presentation) are added to the open questions (section 11.2). The defaults (section 16) apply until the user changes them.
 2. **Create the structure:** `raw/` (with `processed/` and `assets/`), `templates/` (all `template-<type>.md` files), `wiki/` (`index.md` listing the first domain and the general pages, section 11.1; `open-questions.md`), `AGENTS.md` (within the ≤ 8–10 KB budget), `settings.md` (including `prompt_version`, `prompt_source`, `Agents`, and the type subfolder names in the wiki's language, see sections 5.5 and 9.6), `command.md`. Save a copy of this document in `.llm-wiki/prompt-<version>.md`. Create the four core on-demand skills (`ingest`, `lint`, `update-wiki`, `setup-agent`) in `.agents/skills/<name>/SKILL.md`, then run `setup-agent` once to configure only the adapters needed for the chosen AI agent(s) (sections 7, 9.2, 9.4, 9.6).
 3. **Install search:** check whether qmd is already installed; install it only if needed. Create the wiki's collections with prefixed names and index them (section 12). If installation fails, explain why and fall back to the tree `index.md` → domain pages, plus grep (section 12).
 4. **Configure Obsidian:** write the settings listed in section 13 to `.obsidian/`, create the dashboard `wiki/dashboard.base` (section 13), propose installing kepano's Obsidian skills (section 13; only after validation and if the agent supports skills), and give the user a step-by-step guide for the rest.
@@ -426,15 +426,15 @@ When the agent receives this document for the first time, it performs these step
 
 ## 9. Operations
 
-### 9.1 Capture — ideas told to the agent
+### 9.1 Conversation updates — ideas and facts told to the agent
 
-When the user tells the agent an idea, a thought, or any information in conversation (without dropping a file):
+When the user shares an idea, a thought, a fact, or an update in conversation (without dropping a file):
 
-1. The agent **saves a raw source first**: a dated file in `raw/` (`YYYY-MM-DD-short-title.md`) containing what the user said, **faithfully**. Transcription and typing errors are corrected; the meaning and the wording are not changed.
-2. The agent **asks**: "Shall I integrate it now, or keep it for the next ingest?"
-3. The capture is committed (`capture:`, section 14).
+1. The agent **updates the wiki directly** — it never creates a file in `raw/` for conversational inputs and does not wait for `ingest` (`raw/` is only for files dropped by the user, principle 3).
+2. **If unsure** whether something said in conversation belongs in the wiki or should update an existing page, the agent **asks the user** before editing.
+3. The agent applies the same filing, linking, domain-page, and validation rules as in ingest (section 9.2: new domains, subdomains, and contact pages still require validation; `user.md` updates are reported), re-indexes search (`qmd update && qmd embed`, section 12), and commits (`update:`, section 14).
 
-Capturing an idea must cost the user almost nothing: no forms, no required structure.
+Sharing an idea or update must cost the user almost nothing: no forms, no required structure.
 
 ### 9.2 Ingest — processing the inbox
 
@@ -461,7 +461,7 @@ When a decision is needed before a source can be filed or a page can be created,
 4. Determines its main domain (and related domains), applying the domain's filing rule from `settings.md` when there is one (section 5.4); if filing is ambiguous and no rule exists, proposes one in the end-of-ingest questions.
 5. **Rich source vs micro-note:**
    - **Rich source** (web article, PDF, e-mail, video, audio, external document, informative image, or developed personal note where a structured summary adds value): writes a `source` page in `sources/`.
-   - **Micro-note** (short capture of a few lines — a single fact, status or contact update, brief thought where a summary would only repeat the raw note): skips the `source` page and `<domain>-sources.md` entry; the raw file still moves to `raw/processed/<main domain>/` (indexed by `qmd`) and is cited directly in the `sources:` frontmatter field of every created or updated wiki page.
+   - **Micro-note** (short file of a few lines dropped in `raw/` — a single fact, status or contact update, brief note where a summary would only repeat the raw file): skips the `source` page and `<domain>-sources.md` entry; the raw file still moves to `raw/processed/<main domain>/` (indexed by `qmd`) and is cited directly in the `sources:` frontmatter field of every created or updated wiki page.
 6. Creates or updates the related entity, knowledge, how-to, and synthesis pages. A single source may touch 10–15 pages.
    - The agent **creates pages freely** inside existing domains.
    - **Exceptions requiring validation:** a new **contact** page (only if the contact rules of section 5.5 are met), a new domain, a new subdomain. Company pages are created freely.
@@ -610,8 +610,7 @@ This document evolves. A wiki created with an older version keeps its old rules 
 3. updates the page according to the decision and keeps the flag's resolution traceable.
 
 **Evolution of the user's ideas:** a change of mind is not a contradiction — it is valuable information. When an idea A (January) has become idea B (June):
-- the new version enters as a **new raw source** (the old one is never modified);
-- the agent **links** the two;
+- if the new version comes from a dropped file, the old raw source is never modified and the new one is linked alongside it; if it comes from conversation, the agent updates the page directly;
 - the page keeps a **visible, dated history** of the evolution, e.g. in an "Evolution" section: `2026-01 — A → 2026-06 — B`.
 
 ---
@@ -782,17 +781,17 @@ The wiki is designed to be read in **Obsidian**.
 
 - Git is **optional**, chosen by the user at first launch. If the user does not use git, the agent never runs any git command and never proposes or makes commits or pushes; everything below applies only when git is used. The user can turn git on later by asking the agent.
 - With git, the wiki is a git repository: history, branches, and collaboration for free.
-- **Commit mode** (`settings.md`, asked at first launch, section 8): at the end of each operation (ingest, lint, capture, query with a kept answer, schema change…), the agent commits according to this setting:
+- **Commit mode** (`settings.md`, asked at first launch, section 8): at the end of each operation (ingest, lint, conversation update, query with a kept answer, schema change…), the agent commits according to this setting:
   - `propose` (default): the agent proposes the commit; the user validates.
   - `automatic`: the agent commits without asking and reports the commit hash.
 - **Never leave uncommitted changes:** every task that changes files ends with a commit (proposed or made, according to the commit mode) before the final report. This applies to small edits, to sub-agents' work, and to any conversation, whatever the agent (Claude Code, Codex…). Uncommitted changes make the `git diff` read at the start of every operation (section 4) grow, which slows every agent down. A plain question changes no file and creates no commit.
 - **Binary media in `raw/`** (`settings.md`, "Raw media in git", asked at first launch when git is used, section 8): choose one of three policies (core principle 2 — immutable raw files — stays intact in all three):
-  - `text-only`: binary media in `raw/` (`*.jpg`, `*.jpeg`, `*.png`, `*.webp`, `*.heic`, `*.gif`, `*.pdf`, `*.mp3`, `*.m4a`, `*.wav`, `*.mp4`, `*.mov`, `*.eml`, etc.) are added to `.gitignore`, while all `.md` files (captured ideas, web extractions, transcripts) remain tracked in git. Remind the user clearly that original binary files are **not** backed up by git and should be covered by an external backup (Time Machine, cloud, NAS).
+  - `text-only`: binary media in `raw/` (`*.jpg`, `*.jpeg`, `*.png`, `*.webp`, `*.heic`, `*.gif`, `*.pdf`, `*.mp3`, `*.m4a`, `*.wav`, `*.mp4`, `*.mov`, `*.eml`, etc.) are added to `.gitignore`, while all `.md` files (notes, web extractions, transcripts) remain tracked in git. Remind the user clearly that original binary files are **not** backed up by git and should be covered by an external backup (Time Machine, cloud, NAS).
   - `git-lfs`: configure Git LFS for binary media extensions in `raw/` (requires `git-lfs`; note hosting quotas such as GitHub's free tier).
   - `all`: track everything in git; the lint warns when `raw/` exceeds ~100 MB or contains binary files larger than 10 MB and reminds the user of the other options.
 - **Commit messages are the history of the wiki** (there is no log file). They are written in the wiki's language, except the type:
-  - **First line:** `<type>: <short title>`. Types: `ingest`, `query` (a kept answer), `lint`, `capture`, `schema`, `domain`, `archive`, `user`, `manual`, `init`, `update`.
-  - **Small commits** (`capture`, minor edit, `domain`, `user`): title only (add one body line only if the "why" is not obvious).
+  - **First line:** `<type>: <short title>`. Types: `ingest`, `query` (a kept answer), `lint`, `schema`, `domain`, `archive`, `user`, `manual`, `init`, `update`.
+  - **Small commits** (small `update`, minor edit, `domain`, `user`): title only (add one body line only if the "why" is not obvious).
   - **Large commits** (`ingest`, `lint`, `schema`, `update`, `archive`): concise body of **2–4 lines** stating key decisions, open questions, and what is not done or not verified. Do not list modified files or `raw/processed/` paths (git already tracks them). Nothing sensitive beyond what is needed: a commit is permanent.
   - **Reading the history:** `git log` (with `-- <path>` for a page or folder, or `-i --grep` on a type or term, e.g. `git log -i --grep '^ingest'`). **Undoing:** `git revert`, or restoring the files from an earlier commit.
 - **Push frequency** (`settings.md`, a number N, default 5; 1 = push after every commit): the agent pushes once N commits are not yet pushed. In `propose` mode the push is proposed; in `automatic` mode it is done and reported.
@@ -837,13 +836,12 @@ User settings live in **`settings.md`** at the root of the wiki, referenced by `
 | Type subfolders | Created only when needed (`contacts/`, `companies/` included) |
 | Projects | In their domain (`<domain>/projects/<project>/`); `wiki/projects/` only for cross-domain projects |
 | Raw file naming | `YYYY-MM-DD-short-title.ext` |
-| Raw capture fidelity | Errors corrected, meaning and wording unchanged |
 | Ingest trigger | On demand (`ingest` / `processRaw`) |
 | Ingest mode | Autonomous, questions grouped at the end |
 | Question style | Asked at first launch: one by one or as a list; default one by one; questions keep the context needed |
 | Interaction needs | Optional question at first launch; if yes, web research + interaction guidelines in the schema files; conversation only, wiki pages keep full detail |
 | Unknown answers | Recorded as unknown with the date; question closed, not asked again |
-| Captured idea | Agent asks: integrate now or at next ingest |
+| Conversation updates | Direct wiki update (commit `update:`), no file created in `raw/`; agent asks if unsure whether it belongs in the wiki |
 | New contact page | Requires validation; needs a name and a way to reach them (family: a name is enough) |
 | List pages | `<domain>-contacts.md`, `<domain>-companies.md` and `<domain>-sources.md` (in `sources/`, most recent first) |
 | Source pages | Rich sources get a `source` page; short micro-notes stay in `raw/processed/` and are cited directly in updated pages |

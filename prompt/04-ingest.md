@@ -1,14 +1,14 @@
 ## 9. Operations
 
-### 9.1 Capture — ideas told to the agent
+### 9.1 Conversation updates — ideas and facts told to the agent
 
-When the user tells the agent an idea, a thought, or any information in conversation (without dropping a file):
+When the user shares an idea, a thought, a fact, or an update in conversation (without dropping a file):
 
-1. The agent **saves a raw source first**: a dated file in `raw/` (`YYYY-MM-DD-short-title.md`) containing what the user said, **faithfully**. Transcription and typing errors are corrected; the meaning and the wording are not changed.
-2. The agent **asks**: "Shall I integrate it now, or keep it for the next ingest?"
-3. The capture is committed (`capture:`, section 14).
+1. The agent **updates the wiki directly** — it never creates a file in `raw/` for conversational inputs and does not wait for `ingest` (`raw/` is only for files dropped by the user, principle 3).
+2. **If unsure** whether something said in conversation belongs in the wiki or should update an existing page, the agent **asks the user** before editing.
+3. The agent applies the same filing, linking, domain-page, and validation rules as in ingest (section 9.2: new domains, subdomains, and contact pages still require validation; `user.md` updates are reported), re-indexes search (`qmd update && qmd embed`, section 12), and commits (`update:`, section 14).
 
-Capturing an idea must cost the user almost nothing: no forms, no required structure.
+Sharing an idea or update must cost the user almost nothing: no forms, no required structure.
 
 ### 9.2 Ingest — processing the inbox
 
@@ -35,7 +35,7 @@ When a decision is needed before a source can be filed or a page can be created,
 4. Determines its main domain (and related domains), applying the domain's filing rule from `settings.md` when there is one (section 5.4); if filing is ambiguous and no rule exists, proposes one in the end-of-ingest questions.
 5. **Rich source vs micro-note:**
    - **Rich source** (web article, PDF, e-mail, video, audio, external document, informative image, or developed personal note where a structured summary adds value): writes a `source` page in `sources/`.
-   - **Micro-note** (short capture of a few lines — a single fact, status or contact update, brief thought where a summary would only repeat the raw note): skips the `source` page and `<domain>-sources.md` entry; the raw file still moves to `raw/processed/<main domain>/` (indexed by `qmd`) and is cited directly in the `sources:` frontmatter field of every created or updated wiki page.
+   - **Micro-note** (short file of a few lines dropped in `raw/` — a single fact, status or contact update, brief note where a summary would only repeat the raw file): skips the `source` page and `<domain>-sources.md` entry; the raw file still moves to `raw/processed/<main domain>/` (indexed by `qmd`) and is cited directly in the `sources:` frontmatter field of every created or updated wiki page.
 6. Creates or updates the related entity, knowledge, how-to, and synthesis pages. A single source may touch 10–15 pages.
    - The agent **creates pages freely** inside existing domains.
    - **Exceptions requiring validation:** a new **contact** page (only if the contact rules of section 5.5 are met), a new domain, a new subdomain. Company pages are created freely.
@@ -64,8 +64,7 @@ Then it commits (`ingest:`) according to the commit mode (section 14).
 3. updates the page according to the decision and keeps the flag's resolution traceable.
 
 **Evolution of the user's ideas:** a change of mind is not a contradiction — it is valuable information. When an idea A (January) has become idea B (June):
-- the new version enters as a **new raw source** (the old one is never modified);
-- the agent **links** the two;
+- if the new version comes from a dropped file, the old raw source is never modified and the new one is linked alongside it; if it comes from conversation, the agent updates the page directly;
 - the page keeps a **visible, dated history** of the evolution, e.g. in an "Evolution" section: `2026-01 — A → 2026-06 — B`.
 
 ---

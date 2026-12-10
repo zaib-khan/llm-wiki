@@ -29,11 +29,11 @@ The original prompt is kept unchanged in [`karpathy-llm-wiki-original.md`](karpa
 
 The wiki is **a library that grows over time**. You are the **owner**: you decide what enters it. The agent is the **librarian**: it classifies everything according to clear rules and finds the right book for the task at hand. And a good librarian also knows the owner — it brings back an old forgotten notebook when it becomes relevant, notices connections between two books, and asks questions to fill the empty shelves.
 
-### Your thoughts are sources too
+### Your thoughts belong in the wiki too
 
-Articles, PDFs, YouTube videos — yes. But also **what is in your head**. An idea told to the agent in a few words is saved as a source, exactly like an article. Capturing a thought must cost almost nothing.
+Articles, PDFs, YouTube videos — yes. But also **what is in your head**. Tell the agent an idea, a thought, or a fact in a few words and it updates the wiki directly — no file to drop, no friction (`raw/` stays strictly for files you drop yourself).
 
-And when an idea evolves — idea A in January becomes idea B in June — that is not noise, it is information. Sources are immutable, the new version is added, and the agent links both and keeps a dated history.
+And when an idea evolves — idea A in January becomes idea B in June — that is not noise, it is information. Existing raw sources stay immutable, and the agent keeps a visible, dated history of how your thinking evolved.
 
 ### A model of your life, with you at the center
 
@@ -81,7 +81,7 @@ repository, so users can still give a single file to their agent.
 | [`01-principles.md`](prompt/01-principles.md) | Introduction, version, vision, roles, shared principles, credits |
 | [`02-structure.md`](prompt/02-structure.md) | Folders, naming, page types and templates |
 | [`03-setup.md`](prompt/03-setup.md) | Schema files, first launch, customization and defaults |
-| [`04-ingest.md`](prompt/04-ingest.md) | Capture, ingestion, contradictions and idea evolution |
+| [`04-ingest.md`](prompt/04-ingest.md) | Conversation updates, ingestion, contradictions and idea evolution |
 | [`05-query.md`](prompt/05-query.md) | Answers, citations and search |
 | [`06-maintenance.md`](prompt/06-maintenance.md) | Lint, project lifecycle, updates, index, domain pages and open questions |
 | [`07-integrations.md`](prompt/07-integrations.md) | Obsidian and Git |
